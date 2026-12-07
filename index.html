@@ -5129,18 +5129,24 @@ var App = (function() {
     tc.key = key; tc.res = null;
     el.box.innerHTML = '<div class="townchk-sub">📍 町名一覧と突き合わせています…</div>';
     api({ action: 'townCheck', base: el.base, towns: towns, label: label }).then(function(res) {
-      if (tc.key !== key) return;   // 待っている間に配布エリアが変わった
+      // 待っている間に配布エリアが変わった／★登録が済んで次の案件の白紙になった・別の予定の編集を開いた（総点検 2026-12-07）。
+      //   前の案件の候補を次の案件の市区町村の欄に入れると、次の案件の配布禁止が別の市で絞られて出なくなる
+      if (tc.key !== key || townChkState(scope) !== tc) return;
       tc.res = res;
       renderTownCheck(scope);
     }).catch(function() {
-      if (tc.key !== key) return;
+      if (tc.key !== key || townChkState(scope) !== tc) return;
       tc.res = null; tc.html = '';
       var b = townChkEls(scope).box; if (b) b.innerHTML = '';
     });
   }
   /** 市区町村の欄に入っていない候補（サーバの BanSync.cityAllows と同じ考え方: 「京都市」で京都市南区も入る・区だけでもよい） */
   function townChkMissing(cityText, cities) {
-    var nk = function(s) { return String(s || '').replace(/\s+/g, '').replace(/[ヶケがガ]/g, 'ケ').replace(/[のノ之]/g, 'ノ'); };
+    var IT = { '﨑': '崎', '嵜': '崎', '髙': '高', '龍': '竜', '條': '条', '澤': '沢', '濱': '浜', '邊': '辺', '邉': '辺' };   // 五條市＝五条市・龍ケ崎市＝竜ヶ崎市
+    var nk = function(s) {
+      return String(s || '').replace(/\s+/g, '').replace(/[ヶケがガ]/g, 'ケ').replace(/[のノ之]/g, 'ノ')
+        .replace(/[﨑嵜髙龍條澤濱邊邉]/g, function(c) { return IT[c]; });
+    };
     var toks = String(cityText || '').split(/[・･、，,\/／;；\s]+/).map(nk).filter(Boolean);
     return (cities || []).filter(function(c) {
       var b = nk(c.label);

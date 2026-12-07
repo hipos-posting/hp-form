@@ -254,6 +254,15 @@
   button.bchk-mis { flex: 0 0 auto; width: auto; padding: 4px 10px; font-size: 11px; line-height: 1.2; cursor: pointer;
     color: var(--c-sub); background: transparent; border: 1px dashed var(--c-border); border-radius: 12px; font-weight: 400; }
   .bchk-loose { font-size: 11px; color: var(--c-sub); font-weight: normal; }
+  .bchk-vague { display: block; font-size: 12px; color: #b45309; font-weight: bold; margin-top: 2px; }
+  /* ★配布エリア → 市区町村の候補（2026-11-27） */
+  .townchk { margin-top: 6px; font-size: 13px; line-height: 1.55; }
+  .townchk-ok { color: #1b5e20; }
+  .townchk-sub { color: var(--c-sub); font-size: 12px; }
+  .townchk-warn { color: #b45309; margin-top: 4px; }
+  .townchk-info { color: var(--c-sub); margin-top: 4px; font-size: 12px; }
+  .townchk-warn span, .townchk-info span { font-size: 12px; color: var(--c-sub); }
+  .townchk-fill { width: 100%; margin-top: 6px; }
   .bchk-sub.has-mis { display: flex; align-items: center; gap: 6px; }
   .bchk-sub.has-mis .bchk-mis { margin-left: auto; }
   .bchk-misundo { text-align: right; margin-top: 8px; }
@@ -1279,8 +1288,9 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
         <textarea id="regHouseholds" rows="6" placeholder="300&#10;200&#10;150" style="margin-top:6px" oninput="App.updateRegHh()"></textarea>
         <div id="regHhInfo" class="case-info" style="margin-top:4px"></div>
         <label style="margin-top:12px">市区町村（配布禁止を正しく出すため・空欄でも登録できます）</label>
-        <div class="case-info">配布エリアの市区町村を入れると、<b>その市区町村の配布禁止だけ</b>が出ます（同じ町名の別の市の禁止は出ません）。町名を略して書いたとき（例「嵯峨天龍寺」）も拾います。複数は「・」で区切ります。空欄なら今までどおり町名だけで照合します。</div>
-        <input type="text" id="regCity" autocomplete="off" placeholder="例：宇陀市　／　京都市南区・向日市" style="margin-top:6px">
+        <div class="case-info">配布エリアの市区町村を入れると、<b>その市区町村の配布禁止だけ</b>が出ます（同じ町名の別の市の禁止は出ません）。町名を略して書いたとき（例「嵯峨天龍寺」）も拾います。複数は「・」で区切ります。空欄なら今までどおり町名だけで照合します。<br>配布エリアを貼ると、<b>国の町名一覧と突き合わせて市区町村を自動で入れます</b>（決められないときは候補だけ出します）。見つからない町名も知らせます。</div>
+        <input type="text" id="regCity" autocomplete="off" placeholder="例：宇陀市　／　京都市南区・向日市" style="margin-top:6px" oninput="App.townCheckCityInput('new')">
+        <div id="regTownCheck" class="townchk"></div>
         <label style="margin-top:12px">選択中のスタッフ（役割）</label>
         <div id="regSelected"><div class="empty">下の「担当を選ぶ」から追加してください</div></div>
       </div>
@@ -1668,7 +1678,7 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
       <h2>📍 配布禁止</h2>
       <!-- ★#6（2026-11-08）: 毎回同じ説明が画面の上を占めるので、最初の1回だけ開いておき、2回目からはたたむ -->
       <details class="help-box" id="banHelp"><summary>この画面の使い方</summary>
-      <div class="case-info">本日の担当案件に対応する<b>配布禁止エリア</b>です。まず<b>マップ</b>で場所を確認し、回避したら物件ごとに<b>「回避した」をタップ</b>してください。<br>このリストは<b>同じ案件の担当者全員で共有</b>されます（誰か1人がタップすれば全員に反映されます・自動更新）。<br><span style="font-size:12px">町名が同じだけで<b>別の都道府県など、配布エリアと関係のない住所</b>が出ているときは、小さな「誤表記」を押してください。</span></div>
+      <div class="case-info">本日の担当案件に対応する<b>配布禁止エリア</b>です。まず<b>マップ</b>で場所を確認し、回避したら物件ごとに<b>「回避した」をタップ</b>してください。<br>このリストは<b>同じ案件の担当者全員で共有</b>されます（誰か1人がタップすれば全員に反映されます・自動更新）。<br><span style="font-size:12px">町名が同じだけで<b>別の都道府県など、配布エリアと関係のない住所</b>が出ているときは、小さな「誤表記」を押してください。</span><br><span style="font-size:12px"><b>📍 位置があいまい</b>と出ている物件は、地図のピンが番地まで合っていないことがあります。現地で「チラシお断り」などの表示を確かめてください。</span></div>
       </details>
     </div>
 
@@ -1893,6 +1903,7 @@ var App = (function() {
     myToday: true,                  // handleMyToday: 本日の担当・案件・報告を読む（書くのは回避チェックシートが無ければ作る／見出しを直す整えだけ＝何度やっても同じ）
     banBoard: true,                 // handleBanBoard: 配布禁止の一覧と回避チェックを読む（書くのは回避チェックシートが無ければ作る／見出しを直す整えだけ＝何度やっても同じ）
     banAdminBoard: true,            // handleBanAdminBoard: 案件別の配布禁止と回避チェックの進み具合を読む（書くのは回避チェックシートが無ければ作る／見出しを直す整えだけ＝何度やっても同じ）
+    townCheck: true,                // handleTownCheck: 報告DBの町名一覧（国の公開データ）を読んで突き合わせるだけ（書くのはキャッシュのみ・2026-11-27）
     whoami: true,                   // handleWhoami: 認証＋名簿・申請中・配布禁止リスト設定を読むだけ（書くのはキャッシュのみ）
     cases: true,                    // handleCases: 本人の報告できる割当・エリア・設定・名簿・カレンダー対応を読むだけ
     caseTowns: true,                // handleCaseTowns: 案件台帳・割当の町・町名マスタ・配布禁止索引を読むだけ（書くのはキャッシュのみ）
@@ -3064,7 +3075,9 @@ var App = (function() {
           '<div class="bchk-addr">' + (b.caution ? '<span class="caution">⚠️要注意 </span>' : '🚫 ') + esc(b.raw) +
             // ★2026-11-26: 範囲禁止（町・団地まるごと）と、略した町名で拾ったもの（市区町村が一致）が分かるように
             (b.category === 'エリア' ? ' <span class="caution">［範囲禁止］</span>' : '') +
-            (b.looseMatch ? ' <span class="bchk-loose">（配布エリアの町名の一部が一致）</span>' : '') + '</div>' +
+            (b.looseMatch ? ' <span class="bchk-loose">（配布エリアの町名の一部が一致）</span>' : '') +
+            // ★2026-11-27 ⑦: 番地まで位置が取れていない禁止（地図のピンがずれているかも）
+            (b.vague && b.category !== 'エリア' ? '<span class="bchk-vague">📍 位置があいまい・現地で表示を確認</span>' : '') + '</div>' +
           '<div class="bchk-sub' + (chip ? ' has-mis' : '') + '"><span>' + (b.building ? esc(b.building) + ' ・ ' : '') + esc(b.list || '') +
             (b.mapUrl ? '<a href="' + esc(safeUrl(b.mapUrl)) + '" target="_blank" rel="noopener">🗾 地図</a>' : '') + '</span>' +
             chip + '</div>' +
@@ -4890,7 +4903,8 @@ var App = (function() {
     if (!state.regOrder) state.regOrder = [];
     renderRegSelected();
     loadRegShiftStaff();   // 内部で renderRegStaff（拠点＋配布日でシフト候補を取得）
-    $('regLabel').oninput = regSuggestBanLists;   // 案件名を打つと配布禁止リストを自動おすすめ（手動調整前のみ）
+    // 案件名を打つと配布禁止リストを自動おすすめ（手動調整前のみ）＋市区町村の候補の決め手にも使う（2026-11-27）
+    $('regLabel').oninput = function() { regSuggestBanLists(); scheduleTownCheck('new'); };
     regSuggestBanLists();   // 現在の案件名から初期おすすめ（未タッチ時）→ renderRegBanList
     updateRegHh();          // 世帯数の合計・町数一致インジケータ
     regSubTab('new');   // タブを開くたび「新規登録」側を表示（変更・取消は別サブタブ）
@@ -4903,6 +4917,7 @@ var App = (function() {
     state.regOrder = [];
     renderRegSelected();
     loadRegShiftStaff();
+    scheduleTownCheck('new');   // 拠点で見る都道府県が変わる（関東／関西・中部）
   }
   // ③配布日を変更＝その日のシフト候補を取り直す（担当は日ごとに変わるので選択はクリア）
   function onRegDateChange() {
@@ -5069,6 +5084,7 @@ var App = (function() {
     var r = regHhLineInfo($('regTowns').value, $('regHouseholds').value, '登録');
     info.innerHTML = r.html;
     info.className = r.cls;
+    scheduleTownCheck('new');   // ★配布エリア → 市区町村の候補（2026-11-27）
   }
   /** 登録済みの編集でも同じ表示（入力のたびに・再描画しない＝入力中の欄から外れない） */
   function updateRegEditHh() {
@@ -5077,6 +5093,149 @@ var App = (function() {
     var r = regHhLineInfo(t ? t.value : '', h ? h.value : '', '保存');
     info.innerHTML = r.html;
     info.className = r.cls;
+    scheduleTownCheck('edit');
+  }
+
+  // ─── ★配布エリア → 市区町村の候補（2026-11-27 社長選択②）────────────────
+  //   配布エリアを貼る・直すと、少し待ってからサーバの「町名一覧」（国の公開データ）と突き合わせ、
+  //   市区町村の候補・見つからない町名・決められない町名を出す。
+  //   市区町村の欄が空（または前に自動で入れたまま）で、決められない町名が無いときだけ、候補を自動で入れる。
+  //   手で直した欄は書き換えない。登録そのものは止めない（知らせるだけ）。
+  var TOWNCHK_WAIT_MS = 900;
+  function townChkState(scope) {
+    state.townChk = state.townChk || {};
+    return state.townChk[scope] || (state.townChk[scope] = {});
+  }
+  function townChkEls(scope) {
+    if (scope === 'edit') {
+      var ed = state.regEdit || {};
+      return { towns: $('regEditTowns'), city: $('regEditCity'), box: $('regEditTownCheck'), label: $('regEditLabel'), base: ed.area || '' };
+    }
+    return { towns: $('regTowns'), city: $('regCity'), box: $('regTownCheck'), label: $('regLabel'), base: state.regBase || '' };
+  }
+  function scheduleTownCheck(scope) {
+    var tc = townChkState(scope);
+    if (tc.timer) clearTimeout(tc.timer);
+    tc.timer = setTimeout(function() { tc.timer = null; runTownCheck(scope); }, TOWNCHK_WAIT_MS);
+  }
+  function runTownCheck(scope) {
+    var el = townChkEls(scope), tc = townChkState(scope);
+    if (!el.towns || !el.box) return;
+    var towns = String(el.towns.value || '').split(/\r?\n/).map(function(s) { return s.trim(); }).filter(Boolean);
+    var label = el.label ? String(el.label.value || '').split(/\r?\n/)[0].trim() : '';
+    var key = el.base + '|' + label + '|' + towns.join('\n');
+    if (!towns.length) { tc.key = key; tc.res = null; tc.html = ''; el.box.innerHTML = ''; return; }
+    if (tc.key === key && tc.res) { renderTownCheck(scope); return; }
+    tc.key = key; tc.res = null;
+    el.box.innerHTML = '<div class="townchk-sub">📍 町名一覧と突き合わせています…</div>';
+    api({ action: 'townCheck', base: el.base, towns: towns, label: label }).then(function(res) {
+      if (tc.key !== key) return;   // 待っている間に配布エリアが変わった
+      tc.res = res;
+      renderTownCheck(scope);
+    }).catch(function() {
+      if (tc.key !== key) return;
+      tc.res = null; tc.html = '';
+      var b = townChkEls(scope).box; if (b) b.innerHTML = '';
+    });
+  }
+  /** 市区町村の欄に入っていない候補（サーバの BanSync.cityAllows と同じ考え方: 「京都市」で京都市南区も入る・区だけでもよい） */
+  function townChkMissing(cityText, cities) {
+    var nk = function(s) { return String(s || '').replace(/\s+/g, '').replace(/[ヶケがガ]/g, 'ケ').replace(/[のノ之]/g, 'ノ'); };
+    var toks = String(cityText || '').split(/[・･、，,\/／;；\s]+/).map(nk).filter(Boolean);
+    return (cities || []).filter(function(c) {
+      var b = nk(c.label);
+      return !toks.some(function(t) { return b === t || b.indexOf(t) === 0 || t.indexOf(b) === 0 || (t.length >= 2 && /区$/.test(t) && b.slice(-t.length) === t); });
+    }).map(function(c) { return c.label; });
+  }
+  function townChkList(arr, max) {
+    var a = (arr || []).slice(0, max || 12).map(function(x) { return esc(x); }).join('・');
+    return a + ((arr || []).length > (max || 12) ? ' ほか' + ((arr || []).length - (max || 12)) + '件' : '');
+  }
+  function renderTownCheck(scope, opts) {
+    opts = opts || {};
+    var el = townChkEls(scope), tc = townChkState(scope), r = tc.res;
+    if (!el.box) return;
+    if (!r || r.ok !== true) { tc.html = ''; el.box.innerHTML = ''; return; }   // 古いGAS（不明なaction）・読めないときは何も出さない
+    if (!r.available) {
+      tc.html = '<div class="townchk-sub">ℹ ' + esc(r.message || '町名一覧がまだありません') + '</div>';
+      el.box.innerHTML = tc.html; return;
+    }
+    var auto = false;
+    if (!opts.noAuto && r.confident && r.cityText && el.city) {
+      var cur0 = String(el.city.value || '').trim();
+      if ((!cur0 && !tc.touched) || (tc.autoText && cur0 === tc.autoText)) {
+        el.city.value = r.cityText;
+        if (scope === 'edit' && state.regEdit) state.regEdit.cityText = r.cityText;
+        tc.autoText = r.cityText; auto = true;
+      }
+    }
+    var cityNow = el.city ? String(el.city.value || '').trim() : '';
+    var parts = [];
+    var warn = function(title, list, note) {
+      return '<div class="townchk-warn">⚠ <b>' + title + ' ' + list.length + '件</b>：' + townChkList(list) + (note ? '<br><span>' + note + '</span>' : '') + '</div>';
+    };
+    var info = function(title, list, note) {
+      return '<div class="townchk-info">ℹ ' + title + '：' + townChkList(list, 6) + (note ? '<br><span>' + note + '</span>' : '') + '</div>';
+    };
+    if (r.cities && r.cities.length) {
+      var list = r.cities.map(function(c) { return '<b>' + esc(c.label) + '</b>' + (r.cities.length > 1 ? ' ' + c.count + '件' : ''); }).join('・');
+      parts.push('<div class="townchk-ok">📍 市区町村の候補：' + list + '（町名 ' + r.total + '件のうち ' + r.found + '件が町名一覧にあります）</div>');
+      if (auto || (tc.autoText && cityNow === tc.autoText && cityNow === r.cityText)) {
+        parts.push('<div class="townchk-sub">↑ 市区町村の欄に自動で入れました。違うときは直してください。</div>');
+      } else if (cityNow !== r.cityText) {
+        var miss = townChkMissing(cityNow, r.cities);
+        if (cityNow && miss.length) {
+          parts.push('<div class="townchk-warn">⚠ 市区町村の欄に <b>' + esc(miss.join('・')) + '</b> が入っていません。入っていない市区町村の町は、配布禁止が出なくなります。</div>');
+        }
+        parts.push('<button type="button" class="rolebtn townchk-fill" onclick="App.townCheckFill(\'' + scope + '\')">市区町村の欄を「' + esc(r.cityText) + '」にする</button>');
+      }
+    } else if (r.total) {
+      parts.push('<div class="townchk-warn">⚠ 町名一覧から市区町村を決められませんでした（市区町村の欄は手で入れてください）。</div>');
+    }
+    if (r.ambiguous && r.ambiguous.length) {
+      parts.push(warn('どの市区町村か決められない町名', r.ambiguous.map(function(a) { return a.town + '（' + a.cities.join('・') + (a.more ? ' ほか' + a.more : '') + '）'; }),
+        '同じ町名がいくつかの市区町村にあります。市区町村の欄に、配る市区町村を入れてください（そのため自動では入れていません）。'));
+    }
+    if (r.far && r.far.length) {
+      parts.push(warn('ほかの町から遠い町名', r.far.map(function(a) { return a.town + '（' + a.city + 'にしかありません）'; }),
+        '書き間違い・別の町名かもしれません。市区町村の候補から外しました。'));
+    }
+    if (r.notFound && r.notFound.length) {
+      parts.push(warn('町名一覧に見つからない町名', r.notFound, '書き間違い・略しすぎ・通称かもしれません。正しい町名で書くと、配布禁止が確実に出ます。'));
+    }
+    if (r.cityNames && r.cityNames.length) {
+      parts.push(warn('市区町村の名前が入っています', r.cityNames, '配布エリアには町名を1行に1つずつ書いてください。'));
+    }
+    if (r.headCut && r.headCut.length) {
+      parts.push(info('区・町村名が頭に付いた町名', r.headCut.map(function(a) { return a.town + ' → ' + a.city + '「' + a.rest + '」'; }),
+        '配布エリアは町名だけ（例「' + esc(r.headCut[0].rest) + '」）で書くと、配布禁止とよく合います。'));
+    }
+    if (r.loose && r.loose.length) {
+      parts.push(info('町名の一部だけ一致', r.loose.map(function(a) { return a.town + '（' + a.city + '「' + a.near + '」）'; }),
+        '町名一覧に載っているのは町名・大字までです（小字や略した名前は一部だけ一致になります）。'));
+    }
+    if (r.nearPicks && r.nearPicks.length) {
+      parts.push(info('近くの市区町村と判断した町名', r.nearPicks.map(function(a) { return a.town + '（' + a.city + '）'; }), 'ほかの市区町村にも同じ町名があります。'));
+    }
+    tc.html = parts.join('');
+    el.box.innerHTML = tc.html;
+  }
+  /** ［市区町村の欄を「…」にする］ */
+  function townCheckFill(scope) {
+    var el = townChkEls(scope), tc = townChkState(scope), r = tc.res;
+    if (!r || !r.cityText || !el.city) return;
+    el.city.value = r.cityText;
+    if (scope === 'edit' && state.regEdit) state.regEdit.cityText = r.cityText;
+    tc.autoText = r.cityText;
+    renderTownCheck(scope, { noAuto: true });
+  }
+  /** 市区町村の欄を手で直した＝もう自動では書き換えない（入っていない候補の注意だけ出し直す） */
+  function townCheckCityInput(scope) {
+    var el = townChkEls(scope), tc = townChkState(scope);
+    var cur = el.city ? String(el.city.value || '').trim() : '';
+    if (!tc.autoText || cur !== tc.autoText) { tc.touched = true; tc.autoText = ''; }
+    if (scope === 'edit' && state.regEdit && el.city) state.regEdit.cityText = el.city.value;
+    if (tc.res) renderTownCheck(scope, { noAuto: true });
   }
 
   // 選択中の拠点×配布日で「シフトのあるスタッフ」を取得し、担当ピッカーを絞る
@@ -5827,7 +5986,9 @@ var App = (function() {
            (function() { var r = regHhLineInfo(ed.townsText || '', ed.householdsText || '', '保存');
              return '<div id="regEditHhInfo" class="' + r.cls + '" style="margin-top:4px">' + r.html + '</div>'; })() +
            '<label style="margin-top:8px">市区町村（配布禁止の絞り込み・空欄＝町名だけで照合）</label>' +
-           '<input type="text" id="regEditCity" autocomplete="off" placeholder="例：宇陀市　／　京都市南区・向日市" value="' + esc(ed.cityText || '') + '">' +
+           '<input type="text" id="regEditCity" autocomplete="off" placeholder="例：宇陀市　／　京都市南区・向日市" value="' + esc(ed.cityText || '') + '" oninput="App.townCheckCityInput(\'edit\')">' +
+           // ★配布エリア → 市区町村の候補（2026-11-27）。再描画しても前の結果を出しておく
+           '<div id="regEditTownCheck" class="townchk">' + ((state.townChk && state.townChk.edit && state.townChk.edit.html) || '') + '</div>' +
            '<label style="margin-top:8px">配布禁止リスト（FunGuys案件／外部案件）</label>' +
            '<div class="banpick">' + regEditBanListHtml() + '</div>' +
            '<label style="margin-top:8px">連絡事項（任意）</label>' +
@@ -5873,6 +6034,7 @@ var App = (function() {
     var r = state.registrations[i]; if (!r) return;
     // area=案件の拠点（担当追加を同じ拠点に絞る）。無ければカレンダーペアのbase。
     state.regEdit = { i: i, srcEventId: r.srcEventId, srcCal: r.srcCal, area: r.area || r.base || '', loading: true, label: '', townsText: '', note: '', members: [], householdsText: '', cityText: '', banSel: {} };
+    if (state.townChk) state.townChk.edit = {};   // 前に開いた予定の市区町村の候補を引き継がない
     $('regListResult').innerHTML = '';
     renderRegistrations();
     api({ action: 'getAssignDetails', srcEventId: r.srcEventId, srcCal: r.srcCal }).then(function(res) {
@@ -5898,6 +6060,7 @@ var App = (function() {
       }
       state.regEdit.loading = false;
       renderRegistrations();
+      if (!state.regEdit.detailFailed) scheduleTownCheck('edit');   // ★配布エリア → 市区町村の候補（2026-11-27）
     }).catch(function() {
       if (!state.regEdit || state.regEdit.srcEventId !== r.srcEventId) return;
       state.regEdit.detailFailed = true;   // 詳細が読めていない＝空で上書きしないよう保存はブロック
@@ -6315,8 +6478,9 @@ var App = (function() {
         state.regSel = {}; state.regOrder = []; state.regShiftStaff = null;
         $('regCaseNo').value = ''; $('regLabel').value = ''; $('regTowns').value = '';
         $('regNote').value = ''; $('regDate').value = '';
-        $('regHouseholds').value = ''; updateRegHh();
         if ($('regCity')) $('regCity').value = '';
+        if (state.townChk) state.townChk['new'] = {};   // 次の案件は市区町村をまた自動で入れる
+        $('regHouseholds').value = ''; updateRegHh();
         state.regBanSel = {}; state.regBanTouched = false; regSuggestBanLists();   // 次の案件用に自動おすすめへ戻す
         renderRegStaff(); renderRegSelected();
       } else if (res.code === 'E_CASE_CONFLICT' && res.needsConfirm) {
@@ -9088,6 +9252,7 @@ var App = (function() {
     submitRegister: submitRegister,
     gotoBanTab: gotoBanTab, loadBanAdmin: loadBanAdmin, toggleAvoid: toggleAvoid, toggleMislisted: toggleMislisted, onLinkStaffPerm: onLinkStaffPerm,
     setRegBanCat: setRegBanCat, updateRegHh: updateRegHh,
+    townCheckFill: townCheckFill, townCheckCityInput: townCheckCityInput,   // ★配布エリア → 市区町村の候補（2026-11-27）
     loadPendingAmends: loadPendingAmends, approveAmend: approveAmend, rejectAmend: rejectAmend,
     loadOvertime: loadOvertime, saveOvertime: saveOvertime, clearOvertime: clearOvertime, otMonth: otMonth,
     loadOvertimeDays: loadOvertimeDays, otRange: otRange,

@@ -225,11 +225,6 @@
   .dev-roles .nw { white-space: nowrap; }
   .dev-roles button.on { background: #9334e6; border-color: #9334e6; color: #fff; cursor: default; }
   .dev-note { font-size: 12px; color: var(--c-sub); margin-top: 8px; line-height: 1.6; }
-  .dev-banner { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 8px 10px;
-                border: 1.5px dashed #9334e6; background: #f8f0ff; color: #7627bb; border-radius: 10px; font-size: 13px; line-height: 1.5; }
-  .dev-banner span { flex: 1 1 auto; min-width: 0; }
-  .dev-banner button { flex: 0 0 auto; width: auto; padding: 6px 10px; font-size: 12px; background: #9334e6; color: #fff; border: none; }
-  .dev-banner.hidden { display: none; }
   /* 送信直前に「どこへ送るか」を必ず見せる（送信先の取り違え防止） */
   .sendtarget { border: 1.5px solid var(--c-pri); background: #eef4ff; border-radius: 10px;
                 padding: 10px 12px; margin-bottom: 10px; font-size: 14px; line-height: 1.5; }
@@ -921,7 +916,6 @@ body.pc .rb-split.has-detail #rbDetail { position: sticky; top: calc(var(--hdr-h
    ・画面が広いほど全体（文字・ボタン・余白）を拡大する（1700px以上で1.1倍／2000px以上で1.2倍／2400px以上で1.3倍）。
      body に zoom を掛けるので、左のメニュー・ヘッダー・ポップアップも同じ割合でそろって大きくなる */
 body.pc main > .view, body.pc main > .card { max-width: 1680px; }
-body.pc main > .dev-banner { max-width: 1680px; margin-left: auto; margin-right: auto; }   /* 開発者の切り替え中の帯（2026-12-09）も本文と同じ幅 */
 body.pc main > #reportAdminView, body.pc main > #shiftAdminView, body.pc main > #banAdminView { max-width: none; }
 body.pc .rb-mx { font-size: 13px; }
 body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
@@ -968,8 +962,7 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
   <button type="button" class="btn-ghost" style="margin-top:8px" onclick="App.logout()">ログアウト</button>
 </div>
 <main>
-  <!-- ★開発者の表示切り替え中だけ出す帯（2026-12-09・遠山さんのアカウントだけ）。中身は applyDevBanner() が入れる -->
-  <div id="devBanner" class="dev-banner hidden" role="status"></div>
+  <!-- ※開発者の切り替え中の帯は出さない（2026-12-09 社長「不要」）。戻すのは右上アイコンの開発者メニューから -->
 
   <!-- ═══ サインイン ═══ -->
   <div class="card" id="authCard">
@@ -2728,7 +2721,6 @@ var App = (function() {
     // 効いていない切り替えは覚えておかない（このタブが送ったものだけ消す＝別のタブがあとから選んだものは消さない）
     var sentRole = devRoleForRequest();
     if (!state.devRole && sentRole && lsGet(DEV_ROLE_KEY) === sentRole) lsDel(DEV_ROLE_KEY);
-    applyDevBanner();
     state.registered = !!res.registered;
     state.staff = res.staff || null;
     if (res.colorPalette) state.colorPalette = res.colorPalette;   // 色ピッカー用パレット（Googleカレンダー標準11色）
@@ -9224,15 +9216,6 @@ var App = (function() {
       '<div class="dev-note">本来の権限: <b>' + esc(DEV_ROLE_LABELS[state.realRole] || '') + '</b>' +
       '<br>押すと画面を読み込み直して、その権限の人と同じ画面・同じ操作になります（名簿の権限は変わりません）。</div>' +
       '</div>';
-  }
-  /** 切り替え中は、画面の上に帯を出す（戻し忘れ防止） */
-  function applyDevBanner() {
-    var b = $('devBanner');
-    if (!b) return;
-    if (!state.developer || !state.devRole) { b.classList.add('hidden'); b.innerHTML = ''; return; }
-    b.innerHTML = '<span>🛠 開発者の切り替え中：いまは<b>「' + esc(DEV_ROLE_LABELS[state.devRole] || '') + '」</b>の画面です</span>' +
-      '<button type="button" onclick="App.setDevRole(\'' + esc(state.realRole) + '\')">本来に戻す</button>';
-    b.classList.remove('hidden');
   }
   function setDevRole(k, ok) {
     if (!state.developer || !DEV_ROLE_LABELS.hasOwnProperty(k)) return;

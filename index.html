@@ -9158,9 +9158,19 @@ var App = (function() {
       '<button type="button" onclick="App.setDevRole(\'' + esc(state.realRole) + '\')">本来に戻す</button>';
     b.classList.remove('hidden');
   }
-  function setDevRole(k) {
+  function setDevRole(k, ok) {
     if (!state.developer || !DEV_ROLE_LABELS.hasOwnProperty(k)) return;
     if (k === devRoleNow()) return;
+    // ★読み込み直すので、送っている途中・GPS画像の保存中は切り替えない（送信や画像が途中で止まる・2026-12-09 点検）
+    if (gpsBusyBlock()) return;
+    if (state.submitting) { alert('送信しています。終わってから切り替えてください。'); return; }
+    // ★保存していない入力（シフト管理・シフト日程・予定の編集）は、消える前に聞く（配布報告は下書きに残るので聞かない）
+    var unsaved = false;
+    try { unsaved = !!((state.saForm && state.saForm.dirty) || state.regEdit || spDirty()); } catch (e) { unsaved = false; }
+    if (unsaved && ok !== true) {
+      return uiConfirm('保存していない入力があります。\n破棄して「' + DEV_ROLE_LABELS[k] + '」に切り替えますか？',
+        { ok: '破棄して切り替える', danger: true }, function() { setDevRole(k, true); });
+    }
     if (k === state.realRole) lsDel(DEV_ROLE_KEY); else lsSet(DEV_ROLE_KEY, k);
     try { saveDraft(); } catch (e) { /* 下書きが無くても切り替える */ }
     location.reload();   // その権限で最初から読み込み直す（タブ・同梱データを取り違えないように）

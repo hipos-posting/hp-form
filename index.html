@@ -5194,7 +5194,10 @@ var App = (function() {
     var towns = String(el.towns.value || '').split(/\r?\n/).map(function(s) { return s.trim(); }).filter(Boolean);
     var label = el.label ? String(el.label.value || '').split(/\r?\n/)[0].trim() : '';
     var key = el.base + '|' + label + '|' + towns.join('\n');
-    if (!towns.length) { tc.key = key; tc.res = null; tc.html = ''; el.box.innerHTML = ''; return; }
+    if (!towns.length) {
+      townChkClearAuto(scope, el, tc);   // ★配布エリアを空にした＝前に自動で入れた市区町村も消す（2026-12-09 総点検）
+      tc.key = key; tc.res = null; tc.html = ''; el.box.innerHTML = ''; return;
+    }
     if (tc.key === key && tc.res) { renderTownCheck(scope); return; }
     tc.key = key; tc.res = null;
     el.box.innerHTML = '<div class="townchk-sub">📍 町名一覧と突き合わせています…</div>';
@@ -5209,6 +5212,16 @@ var App = (function() {
       tc.res = null; tc.html = '';
       var b = townChkEls(scope).box; if (b) b.innerHTML = '';
     });
+  }
+  /** 市区町村の欄が「前に自動で入れたまま」なら空にする（手で直した欄は触らない）。消した文字を返す（消さなければ ''） */
+  function townChkClearAuto(scope, el, tc) {
+    if (!el.city || !tc.autoText) return '';
+    var was = tc.autoText;
+    if (String(el.city.value || '').trim() !== was) return '';
+    el.city.value = '';
+    if (scope === 'edit' && state.regEdit) state.regEdit.cityText = '';
+    tc.autoText = '';
+    return was;
   }
   /** 市区町村の欄に入っていない候補（サーバの BanSync.cityAllows と同じ考え方: 「京都市」で京都市南区も入る・区だけでもよい） */
   function townChkMissing(cityText, cities) {
@@ -5245,8 +5258,12 @@ var App = (function() {
         tc.autoText = r.cityText; auto = true;
       }
     }
+    // ★前に自動で入れた市区町村が、新しい配布エリアの候補と違う（決められない・候補なし・別の市）→ 消す（2026-12-09 総点検）。
+    //   残すと、貼り替えた配布エリアの配布禁止が前の案件の市で絞られて出なくなる。空なら絞らない＝禁止は全部出る
+    var clearedText = (!opts.noAuto && !auto && r.cityText !== tc.autoText) ? townChkClearAuto(scope, el, tc) : '';
     var cityNow = el.city ? String(el.city.value || '').trim() : '';
     var parts = [];
+    if (clearedText) parts.push('<div class="townchk-warn">⚠ 前に自動で入れた市区町村「' + esc(clearedText) + '」は、配布エリアに合わないので消しました。</div>');
     var warn = function(title, list, note) {
       return '<div class="townchk-warn">⚠ <b>' + title + ' ' + list.length + '件</b>：' + townChkList(list) + (note ? '<br><span>' + note + '</span>' : '') + '</div>';
     };

@@ -2092,7 +2092,7 @@ var App = (function() {
     if (state.idToken) {                                              // 社員（Google）
       payload.idToken = state.idToken;
       if (state.sessionToken) payload.sessionToken = state.sessionToken;   // ★8時間の入館証（サーバはこちらを先に見る）
-      var devRole = lsGet(DEV_ROLE_KEY);                               // ★開発者の表示切り替え（2026-12-09）
+      var devRole = devRoleForRequest();                               // ★開発者の表示切り替え（2026-12-09）
       if (devRole) payload.devRole = devRole;
     }
     else if (state.linkToken) payload.staffLink = state.linkToken;   // ★アルバイト（専用リンク）
@@ -2213,6 +2213,17 @@ var App = (function() {
   var SESSION_KEY = 'hipos_session';
   /** ★開発者の表示切り替え（2026-12-09）: 選んだ権限を覚えておく所（api() が毎回送る・ログアウトで消す） */
   var DEV_ROLE_KEY = 'hipos_dev_role';
+  /**
+   * このタブが送る切り替え。最初の問い合わせのときに1回だけ端末から読み、あとは変えない（2026-12-09 本番で発見）。
+   * ★端末の覚えは同じブラウザの全部のタブで共有される。毎回読み直すと、別のタブで「配布員」に切り替えた瞬間に、
+   *   管理者の画面のままのタブが配布員として問い合わせ、「管理者専用の操作です」で断られていた。
+   *   → タブごとに「開いたときの権限」のまま送る（画面と問い合わせが必ずそろう）。別のタブの切り替えは、読み込み直すと効く。
+   */
+  var _devRoleSent = null;
+  function devRoleForRequest() {
+    if (_devRoleSent === null) _devRoleSent = lsGet(DEV_ROLE_KEY) || '';
+    return _devRoleSent;
+  }
   /** 入館証の期限（ミリ秒）。読めなければ 0 */
   function sessionExpOf(tok) {
     try {
@@ -2704,7 +2715,9 @@ var App = (function() {
     state.developer = !!res.developer;
     state.realRole = state.developer ? String(res.realRole || '') : '';
     state.devRole = state.developer ? String(res.devRole || '') : '';
-    if (!state.devRole && lsGet(DEV_ROLE_KEY)) lsDel(DEV_ROLE_KEY);   // 効いていない切り替えは覚えておかない
+    // 効いていない切り替えは覚えておかない（このタブが送ったものだけ消す＝別のタブがあとから選んだものは消さない）
+    var sentRole = devRoleForRequest();
+    if (!state.devRole && sentRole && lsGet(DEV_ROLE_KEY) === sentRole) lsDel(DEV_ROLE_KEY);
     applyDevBanner();
     state.registered = !!res.registered;
     state.staff = res.staff || null;

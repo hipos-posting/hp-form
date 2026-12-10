@@ -272,6 +272,7 @@
   .townchk-info { color: var(--c-sub); margin-top: 4px; font-size: 12px; }
   .townchk-warn span, .townchk-info span { font-size: 12px; color: var(--c-sub); }
   .townchk-fill { width: 100%; margin-top: 6px; }
+  .townchk-outside { background: #fff4e5; border: 1px solid #f0b400; border-radius: 6px; padding: 6px 8px; }
   .bchk-sub.has-mis { display: flex; align-items: center; gap: 6px; }
   .bchk-sub.has-mis .bchk-mis { margin-left: auto; }
   .bchk-misundo { text-align: right; margin-top: 8px; }
@@ -374,6 +375,9 @@
   .rb-rep .nums { color: var(--c-sub); }
   .rb-rep .nums b { color: var(--c-text, #202124); font-size: 15px; }
   .rb-rep a { color: var(--c-primary); text-decoration: none; font-weight: 700; }
+  .rb-memo-h { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--c-sub); }
+  .rb-memo { white-space: pre-wrap; word-break: break-word; background: #f8f9fa; border: 1px solid #e8eaed; border-radius: 6px;
+             padding: 6px 10px; margin-top: 2px; font-size: 14px; line-height: 1.55; color: var(--c-text, #202124); }
   .rb-tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 6px; margin-left: 4px; }
   .spin { display: inline-block; width: 16px; height: 16px; border: 2px solid #fff; border-top-color: transparent;
           border-radius: 50%; animation: sp 0.8s linear infinite; vertical-align: -3px; margin-right: 6px; }
@@ -3589,6 +3593,7 @@ var App = (function() {
     $('townRows').innerHTML = '';
     if ($('amendReason')) $('amendReason').value = '';
     state.gpsFiles = [];
+    state.gpsPrepMsg = '';   // ★読み込めなかった写真の知らせも捨てる（別の報告に出さない・2026-12-10 総点検）
     if ($('gpsFiles')) $('gpsFiles').value = '';
     resetWorkFields();
     renderGpsList();
@@ -3793,7 +3798,8 @@ var App = (function() {
         //   案件を切り替えても画像だけが残る作りだったため、A案件用に選んだ写真が
         //   そのままB案件の報告に添付されていた。しかも上の確認は「部数が入っているか」しか
         //   見ないので、部数未入力＋画像だけの状態では確認すら出ずに起きる。
-        if (state.gpsFiles.length > 0) { state.gpsFiles = []; $('gpsFiles').value = ''; renderGpsList(); }
+        // ★読み込めなかった写真の知らせも捨てる（別の案件に出さない・2026-12-10 総点検）
+        if (state.gpsFiles.length > 0 || state.gpsPrepMsg) { state.gpsFiles = []; state.gpsPrepMsg = ''; $('gpsFiles').value = ''; renderGpsList(); }
       } else if (state.townRowsCase) {
         // ★「キャンセル」は**切り替えない**という意味（2026-08-12 点検で判明）。
         //   以前はここで何もしなかったため、案件だけが切り替わり、町行は前の案件のまま残っていた。
@@ -3825,6 +3831,7 @@ var App = (function() {
     if (isNoDistRole(c)) {
       $('townRows').innerHTML = '';
       if (state.gpsFiles.length > 0) { state.gpsFiles = []; $('gpsFiles').value = ''; }
+      state.gpsPrepMsg = '';   // ★読み込めなかった写真の知らせも捨てる（2026-12-10 総点検）
       renderGpsList();
       restoreDraft(c);   // 勤務時間だけの下書きを戻す（この役割では唯一の入力欄）
       recalc();
@@ -4526,6 +4533,7 @@ var App = (function() {
     $('distEnd').value = todayIso();
     resetWorkFields();   // 送信後は勤務実績を初期値（休憩1h・勤務8h）に戻す
     state.gpsFiles = [];
+    state.gpsPrepMsg = '';
     $('gpsFiles').value = '';
     renderGpsList();
     recalc();
@@ -5101,7 +5109,7 @@ var App = (function() {
     state.regOrder = [];
     renderRegSelected();
     loadRegShiftStaff();
-    scheduleTownCheck('new');   // 拠点で見る都道府県が変わる（関東／関西・中部）
+    scheduleTownCheck('new');   // 拠点違いの知らせ（拠点の地元の府県ではない町名）が変わる
   }
   // ③配布日を変更＝その日のシフト候補を取り直す（担当は日ごとに変わるので選択はクリア）
   function onRegDateChange() {
@@ -5129,8 +5137,11 @@ var App = (function() {
     var l = normJ(label);
     if (l.indexOf('共済') >= 0) return BAN_CAT_EXT;
     var ext = (state.banListChoices || []).some(function(c) {
-      var kw = normJ(c.storeKw);
-      return banChoiceCat(c) === BAN_CAT_EXT && kw && l.indexOf(kw) >= 0;
+      // ★店名キーワードは「・」などで区切って何語でも（サーバの BanSync.storeKeywords と同じ・2026-12-10）
+      return banChoiceCat(c) === BAN_CAT_EXT && String(c.storeKw || '').split(/[・･、，,／\/|｜\s]+/).some(function(k) {
+        var kw = normJ(k);
+        return kw && l.indexOf(kw) >= 0;
+      });
     });
     return ext ? BAN_CAT_EXT : BAN_CAT_OWN;
   }
@@ -5378,6 +5389,13 @@ var App = (function() {
     var cityNow = el.city ? String(el.city.value || '').trim() : '';
     var parts = [];
     if (clearedText) parts.push('<div class="townchk-warn">⚠ 前に自動で入れた市区町村「' + esc(clearedText) + '」は、配布エリアに合わないので消しました。</div>');
+    // ★拠点の府県ではない町名（2026-12-10 社長報告: 拠点「関西」で船橋市の「ヨークマート藤原」を登録→市区町村が入らず、配布禁止も出なかった）
+    if (r.outside && r.outside.prefs && r.outside.prefs.length) {
+      var ob = r.outside.base || el.base || '';
+      parts.push('<div class="townchk-warn townchk-outside">⚠ <b>拠点「' + esc(ob) + '」の府県ではない町名です</b>：' + esc(r.outside.prefs.join('・')) +
+        '（' + esc(r.cityText || '') + '）<br><span>拠点が合っているか確かめてください。拠点が違うと、カレンダーと集計も「' + esc(ob) +
+        '」になります（配布禁止は拠点に関係なく出します）。</span></div>');
+    }
     var warn = function(title, list, note) {
       return '<div class="townchk-warn">⚠ <b>' + title + ' ' + list.length + '件</b>：' + townChkList(list) + (note ? '<br><span>' + note + '</span>' : '') + '</div>';
     };
@@ -7280,9 +7298,13 @@ var App = (function() {
       ? '<b>' + (x.qty || 0).toLocaleString() + '部</b>' + (x.towns ? '・' + x.towns + '町' : '') +
         (x.distMin ? '・配布時間 ' + rbHm(x.distMin) : '') + (x.cph != null ? '・<b>' + x.cph + '</b>部/h' : '')
       : (x.workH != null ? '勤務 ' + x.workH + '時間' : '部数の報告なし');
+    // ★報告の中身を全部（2026-12-10 社長依頼）＝シート「報告の中身」・カレンダーのメモと同じ文章（町ごとの部数・合計・部数/1h・休憩・勤務）。
+    //   サーバが作れなかったとき（明細が読めない・古いGAS）は出さない
+    var memo = (typeof x.memo === 'string' && x.memo.trim())
+      ? '<div class="rb-memo-h">報告の中身</div><div class="rb-memo">' + esc(x.memo) + '</div>' : '';
     return '<div class="rb-rep"><div class="hd"><span>' + Number(x.date.slice(5, 7)) + '/' + Number(x.date.slice(8, 10)) +
       '(' + rbDow(x.date) + ') ' + esc(x.store) + role + '</span></div>' +
-      '<div class="nums">' + nums + '</div><div>' + gps + link + '</div></div>';
+      '<div class="nums">' + nums + '</div><div>' + gps + link + '</div>' + memo + '</div>';
   }
 
   function rbOpenCell(staffId, date) {

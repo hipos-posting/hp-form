@@ -375,9 +375,8 @@
   .rb-rep .nums { color: var(--c-sub); }
   .rb-rep .nums b { color: var(--c-text, #202124); font-size: 15px; }
   .rb-rep a { color: var(--c-primary); text-decoration: none; font-weight: 700; }
-  .rb-memo-h { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--c-sub); }
   .rb-memo { white-space: pre-wrap; word-break: break-word; background: #f8f9fa; border: 1px solid #e8eaed; border-radius: 6px;
-             padding: 6px 10px; margin-top: 2px; font-size: 14px; line-height: 1.55; color: var(--c-text, #202124); }
+             padding: 6px 10px; margin-top: 8px; font-size: 14px; line-height: 1.55; color: var(--c-text, #202124); }
   .rb-tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 6px; margin-left: 4px; }
   .spin { display: inline-block; width: 16px; height: 16px; border: 2px solid #fff; border-top-color: transparent;
           border-radius: 50%; animation: sp 0.8s linear infinite; vertical-align: -3px; margin-right: 6px; }
@@ -7299,9 +7298,9 @@ var App = (function() {
         (x.distMin ? '・配布時間 ' + rbHm(x.distMin) : '') + (x.cph != null ? '・<b>' + x.cph + '</b>部/h' : '')
       : (x.workH != null ? '勤務 ' + x.workH + '時間' : '部数の報告なし');
     // ★報告の中身を全部（2026-12-10 社長依頼）＝シート「報告の中身」・カレンダーのメモと同じ文章（町ごとの部数・合計・部数/1h・休憩・勤務）。
-    //   サーバが作れなかったとき（明細が読めない・古いGAS）は出さない
+    //   サーバが作れなかったとき（明細が読めない・古いGAS）は出さない。見出しは付けない（2026-12-10 社長「報告の中身というワードは不要」）
     var memo = (typeof x.memo === 'string' && x.memo.trim())
-      ? '<div class="rb-memo-h">報告の中身</div><div class="rb-memo">' + esc(x.memo) + '</div>' : '';
+      ? '<div class="rb-memo">' + esc(x.memo) + '</div>' : '';
     return '<div class="rb-rep"><div class="hd"><span>' + Number(x.date.slice(5, 7)) + '/' + Number(x.date.slice(8, 10)) +
       '(' + rbDow(x.date) + ') ' + esc(x.store) + role + '</span></div>' +
       '<div class="nums">' + nums + '</div><div>' + gps + link + '</div>' + memo + '</div>';

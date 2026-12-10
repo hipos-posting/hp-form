@@ -4528,19 +4528,73 @@ var App = (function() {
   // ─── GPS軌跡画像（報告フォーム用） ───
   function onGpsSelect(input) {
     var files = Array.prototype.slice.call(input.files || []);
-    var overflow = false;
+    var overflow = false, added = [];
+    state.gpsPrepMsg = '';
     files.forEach(function(f) {
       var dup = state.gpsFiles.some(function(g) { return g.name === f.name && g.size === f.size; });
       if (dup) return;
       if (state.gpsFiles.length >= state.gpsMax) { overflow = true; return; }
       state.gpsFiles.push(f);
+      added.push(f);
     });
     input.value = '';
     renderGpsList();
     if (overflow) alert('GPS画像は1報告あたり最大' + state.gpsMax + '枚までです（超過分は追加されませんでした）');
+    // ★選んだその場で「送る形」（小さなJPEG）にしておく（2026-12-09 社長の実機で4枚とも送れなかった件）。
+    //   送るときに元の写真を読み直すと、Android では選んでから時間がたった写真が読めなくなることがある
+    //   （一覧の小さな画像は出ているのに、送る段階で1枚もサーバに届かなかった）。
+    //   読めない写真はここで外して知らせる＝報告を送る前に選び直せる。
+    added.forEach(function(f) {
+      gpsPrepared(f).then(null, function(e) {
+        if (state.gpsUploading) return;                 // 送信中は触らない（送る側が理由を出す）
+        var idx = state.gpsFiles.indexOf(f);
+        if (idx < 0) return;                            // もう外されている
+        state.gpsFiles.splice(idx, 1);
+        state.gpsPrepMsg = (state.gpsPrepMsg ? state.gpsPrepMsg + '<br>' : '') +
+          '⚠ 読み込めなかった写真を外しました（' + esc(f.name || '写真') + '：' + esc((e && e.message) || '') + '）。もう一度選んでください。';
+        renderGpsList();
+      });
+    });
   }
 
   function removeGpsFile(idx) { state.gpsFiles.splice(idx, 1); renderGpsList(); }
+
+  // ─── 写真を「送る形」にしたもの（選んだその場で作って覚えておく・2026-12-09） ───
+  //   ・同じ写真は1回だけ作る。失敗したものは覚えない（次に使うときに作り直す）。
+  //   ・作るのは1枚ずつ（大きな写真を何枚も同時に開くとスマホのメモリが足りなくなる）。
+  //   ・一覧から外した写真・送り終えた写真の分は捨てる（gpsPrepPrune）。
+  var _gpsPrep = [];
+  var _gpsPrepChain = Promise.resolve();
+  function gpsPrepared(f) {
+    for (var i = 0; i < _gpsPrep.length; i++) if (_gpsPrep[i].f === f) return _gpsPrep[i].p;
+    var ent = { f: f, p: null };
+    ent.p = _gpsPrepChain.then(function() { return shrinkImage(f); }).then(null, function(e) {
+      _gpsPrep = _gpsPrep.filter(function(x) { return x !== ent; });
+      throw e;
+    });
+    _gpsPrepChain = ent.p.then(function() {}, function() {});
+    _gpsPrep.push(ent);
+    return ent.p;
+  }
+  function gpsPrepPrune() {
+    var keep = state.gpsFiles.slice();
+    if (state.gpsUp && state.gpsUp.files) keep = keep.concat(state.gpsUp.files);
+    _gpsPrep = _gpsPrep.filter(function(x) { return keep.indexOf(x.f) >= 0; });
+  }
+  /** 画像1枚が保存できなかった理由（画面に出す短い文） */
+  function gpsFailText(o) {
+    if (o && o.prep) return '写真を読み込めませんでした（' + ((o.prep && o.prep.message) || '') + '）';
+    if (o && o.net) return '通信できませんでした';
+    var r = o && o.res;
+    if (r && r.message) return String(r.message);
+    return 'サーバで保存できませんでした' + (r && r.code ? '（' + r.code + '）' : '');
+  }
+  /** 理由の一覧（同じものは1つにまとめる）→ 画面用の文。無ければ '' */
+  function gpsFailReasonHtml(reasons) {
+    var uniq = [];
+    (reasons || []).forEach(function(t) { if (t && uniq.indexOf(t) < 0) uniq.push(t); });
+    return uniq.length ? '<br>理由：' + esc(uniq.join('／')) : '';
+  }
 
   /** 修正の再送で引き継がれる画像の枚数（0枚なら0）。最低枚数の判定に使う。 */
   function gpsCarryCount() {
@@ -4565,13 +4619,16 @@ var App = (function() {
     // 未添付＝送信できない状態なので、その場で分かるように出す（U-2）
     var pick = $('gpsPick');
     if (pick) pick.textContent = state.gpsFiles.length ? '📷 写真を追加する' : '📷 GPSの写真を選ぶ';
+    gpsPrepPrune();
+    // 読み込めずに外した写真の知らせ（次に写真を選ぶまで出しておく）
+    var prepMsg = state.gpsPrepMsg ? '<div class="msg msg-err">' + state.gpsPrepMsg + '</div>' : '';
     if (state.gpsFiles.length === 0) {
       gpsThumbsPrune();
-      box.innerHTML = carried || '<div class="gpsneed">📷 まだ添付されていません（' + state.gpsMin + '枚以上が必要です）</div>';
+      box.innerHTML = prepMsg + (carried || '<div class="gpsneed">📷 まだ添付されていません（' + state.gpsMin + '枚以上が必要です）</div>');
       updateReportDock();
       return;
     }
-    box.innerHTML = carried + gpsFileListHtml();
+    box.innerHTML = prepMsg + carried + gpsFileListHtml();
     updateReportDock();
   }
 
@@ -4610,30 +4667,64 @@ var App = (function() {
       (need > 0 ? '<b style="color:var(--c-err)">（あと ' + need + '枚必要）</b>' : '（枚数OK）') + '</div>';
   }
 
+  /**
+   * 写真を「送る形」（長い辺1600pxのJPEG・dataURL）にする。
+   * ★2026-12-09: まず一覧の小さな画像と同じ開き方（URL.createObjectURL）で開く。
+   *   以前は写真をまるごと文字（dataURL）に読み直してから開いていたため、スマホのカメラ写真のような
+   *   大きな写真ほど重く、社長の実機（Android）では4枚とも送る前に失敗した（一覧の画像は出ていた）。
+   *   開けなかったときだけ、今までの読み方（FileReader）に戻る。
+   * ★いつまでも終わらない、を作らない（60秒で「読み込めませんでした」にする）。
+   */
   function shrinkImage(file) {
     return new Promise(function(resolve, reject) {
-      var reader = new FileReader();
-      reader.onerror = function() { reject(new Error('読み込み失敗')); };
-      reader.onload = function() {
+      var settled = false, objUrl = '';
+      var timer = setTimeout(function() { fail('写真の読み込みが終わりませんでした'); }, 60000);
+      function cleanup() {
+        clearTimeout(timer);
+        if (objUrl) { try { URL.revokeObjectURL(objUrl); } catch (e) {} objUrl = ''; }
+      }
+      function done(v) { if (settled) return; settled = true; cleanup(); resolve(v); }
+      function fail(msg) { if (settled) return; settled = true; cleanup(); reject(new Error(msg)); }
+      /** 開けた画像を小さなJPEGにする。できなければ null */
+      function toJpeg(img) {
+        try {
+          var MAX = 1600, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (!w || !h) return null;
+          if (Math.max(w, h) > MAX) { var s = MAX / Math.max(w, h); w = Math.round(w*s); h = Math.round(h*s); }
+          var canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          var url = canvas.toDataURL('image/jpeg', 0.8);
+          if (!url || url.indexOf('data:image/') !== 0) return null;   // 描けなかった（'data:,' が返る）
+          return { dataUrl: url, mimeType: url.indexOf('data:image/jpeg') === 0 ? 'image/jpeg' : 'image/png' };
+        } catch (e) { return null; }
+      }
+      function openAs(src, onFail) {
         var img = new Image();
-        img.onload = function() {
-          try {
-            var MAX = 1600, w = img.width, h = img.height;
-            if (Math.max(w, h) > MAX) { var s = MAX / Math.max(w, h); w = Math.round(w*s); h = Math.round(h*s); }
-            var canvas = document.createElement('canvas');
-            canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.8), mimeType: 'image/jpeg' });
-          } catch (e) { fallback(); }
-        };
-        img.onerror = fallback;
-        img.src = reader.result;
-        function fallback() {
-          if (file.size < 4 * 1024 * 1024) resolve({ dataUrl: reader.result, mimeType: file.type || 'image/jpeg' });
-          else reject(new Error('この画像形式は縮小できず、サイズも大きすぎます（4MB未満にしてください）'));
-        }
-      };
-      reader.readAsDataURL(file);
+        img.onload = function() { var r = toJpeg(img); if (r) done(r); else onFail(); };
+        img.onerror = function() { onFail(); };
+        img.src = src;
+      }
+      // ② 今までの読み方（写真を文字に読み直してから開く／開けなければ4MB未満はそのまま送る）
+      function viaReader() {
+        if (objUrl) { try { URL.revokeObjectURL(objUrl); } catch (e) {} objUrl = ''; }
+        try {
+          var reader = new FileReader();
+          reader.onerror = function() { fail('端末の写真を開けません'); };
+          reader.onload = function() {
+            openAs(reader.result, function() {
+              if (file.size < 4 * 1024 * 1024) done({ dataUrl: reader.result, mimeType: file.type || 'image/jpeg' });
+              else fail('この画像形式は縮小できず、サイズも大きすぎます（4MB未満にしてください）');
+            });
+          };
+          reader.readAsDataURL(file);
+        } catch (e) { fail('端末の写真を開けません'); }
+      }
+      // ① 一覧の小さな画像と同じ開き方（写真をまるごと文字に直さない＝大きな写真でも重くならない）
+      try {
+        if (typeof URL !== 'undefined' && URL && URL.createObjectURL) objUrl = URL.createObjectURL(file) || '';
+      } catch (e) { objUrl = ''; }
+      if (objUrl) openAs(objUrl, viaReader); else viaReader();
     });
   }
 
@@ -4665,7 +4756,7 @@ var App = (function() {
     }
     state.gpsUploading = true;
     setSubmitting(true, 'GPS画像を保存中…');
-    var files = up.files.slice(), total = up.saved + files.length, failed = [];
+    var files = up.files.slice(), total = up.saved + files.length, failed = [], reasons = [];
     var busy = function() {
       area.innerHTML = '<div class="msg msg-warn"><span class="spin spin-cur"></span>⏳ <b>まだ終わっていません。</b>' +
         '報告を受け付けました。続けてGPS画像をGoogleドライブに保存しています<br>（' + up.saved + '/' + total + '枚 保存済み）。' +
@@ -4679,7 +4770,7 @@ var App = (function() {
         if (failed.length === 0) {
           state.gpsUp = null;
           setSubmitting(false);
-          if (here) { state.gpsFiles = []; renderGpsList(); clearFormAfterSuccess(); }
+          if (here) { state.gpsFiles = []; state.gpsPrepMsg = ''; renderGpsList(); clearFormAfterSuccess(); }
           else if (up.caseRef) { up.caseRef.done = true; renderReportCases(); }   // 別の案件を開いていても、送った案件だけを済みにする
           // ★ここで初めて完了を出す（clearFormAfterSuccess の再描画より後に書く＝消されない）
           showResult(up.res);
@@ -4694,6 +4785,7 @@ var App = (function() {
           if (here) { state.gpsFiles = failed.slice(); renderGpsList(); }
           area.innerHTML = '<div class="msg msg-err">⚠ <b>まだ終わっていません。</b>報告は受け付けましたが、GPS画像が <b>' +
             failed.length + '枚</b> 保存できていません（' + up.saved + '枚は保存済み）。' +
+            gpsFailReasonHtml(reasons) +   // ★なぜ保存できなかったかを出す（2026-12-09・次に起きたとき原因が分かるように）
             '<br>電波の良い場所で、下のボタンを押してください。' +
             '<br>※画面を閉じた場合は、［報告履歴］のこの報告から「📷 GPS画像を追加」で足せます。</div>' +
             '<button type="button" class="btn-primary" onclick="App.retryGps()">保存できなかった画像をもう一度送る</button>';
@@ -4703,13 +4795,16 @@ var App = (function() {
       }
       busy();
       var seq = up.nextSeq++;   // 番号は使い回さない（失敗した番号も飛ばして次へ）
-      shrinkImage(files[i]).then(function(imgData) {
+      // ★送る形は選んだときに作ってある（gpsPrepared）＝ここで元の写真を読み直さない（2026-12-09）
+      gpsPrepared(files[i]).then(function(imgData) {
         return api({ action: 'uploadGpsImage', reportUuid: up.uuid, seq: seq,
-          fileName: files[i].name, mimeType: imgData.mimeType, base64: imgData.dataUrl });
-      }).then(function(r) {
-        if (r && r.ok) up.saved++; else failed.push(files[i]);
+          fileName: files[i].name, mimeType: imgData.mimeType, base64: imgData.dataUrl })
+          .then(function(r) { return { res: r }; }, function(e) { return { net: e || true }; });
+      }, function(e) { return { prep: e || new Error('') }; }).then(function(o) {
+        if (o.res && o.res.ok) up.saved++;
+        else { failed.push(files[i]); reasons.push(gpsFailText(o)); }
         next(i + 1);
-      }).catch(function() { failed.push(files[i]); next(i + 1); });
+      }).catch(function() { failed.push(files[i]); reasons.push(''); next(i + 1); });
     };
     area.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     next(0);
@@ -4917,7 +5012,7 @@ var App = (function() {
     var files = Array.prototype.slice.call(input.files || []);
     input.value = '';
     if (files.length === 0 || !state.gpsAddTarget) return;
-    var target = state.gpsAddTarget, total = files.length, okCount = 0, failed = 0, i = 0;
+    var target = state.gpsAddTarget, total = files.length, okCount = 0, failed = 0, i = 0, reasons = [];
     var seq0 = (state.repGpsCount && state.repGpsCount[target]) || 0;   // ファイル名の番号を既存の続きにする
 
     // 進捗は該当の履歴カード直下に表示（alertはアップロードを止めてしまうため使わない）
@@ -4938,7 +5033,8 @@ var App = (function() {
         if (failed === 0) {
           prog('✅ GPS画像 ' + okCount + '/' + total + ' 枚をGoogleドライブに保存しました', 'msg-ok');
         } else {
-          prog('⚠ ' + failed + '枚が保存できませんでした（成功' + okCount + '枚）。電波の良い場所で「GPS画像を追加」からやり直してください', 'msg-err');
+          prog('⚠ ' + failed + '枚が保存できませんでした（成功' + okCount + '枚）。電波の良い場所で「GPS画像を追加」からやり直してください' +
+               gpsFailReasonHtml(reasons), 'msg-err');
         }
         // 枚数の表示（📷 n枚・足りません）を新しくする。結果の文字が読めるよう少し待つ
         if (okCount > 0) setTimeout(function() { if (state.tab === 'history') loadReports(); }, 2500);
@@ -4947,9 +5043,11 @@ var App = (function() {
       prog('📷 GPS画像をアップロード中… ' + (i + 1) + '/' + total + '枚', 'msg-warn');
       shrinkImage(files[i]).then(function(img) {
         return api({ action: 'uploadGpsImage', reportUuid: target, seq: seq0 + i + 1,
-          fileName: files[i].name, mimeType: img.mimeType, base64: img.dataUrl });
-      }).then(function(res) {
-        if (res && res.ok) okCount++; else failed++;
+          fileName: files[i].name, mimeType: img.mimeType, base64: img.dataUrl })
+          .then(function(r) { return { res: r }; }, function(e) { return { net: e || true }; });
+      }, function(e) { return { prep: e || new Error('') }; }).then(function(o) {
+        if (o.res && o.res.ok) okCount++;
+        else { failed++; reasons.push(gpsFailText(o)); }
         i++; next();
       }).catch(function() { failed++; i++; next(); });
     };

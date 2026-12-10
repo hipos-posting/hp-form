@@ -377,6 +377,25 @@
   .rb-rep a { color: var(--c-primary); text-decoration: none; font-weight: 700; }
   .rb-memo { white-space: pre-wrap; word-break: break-word; background: #f8f9fa; border: 1px solid #e8eaed; border-radius: 6px;
              padding: 6px 10px; margin-top: 8px; font-size: 14px; line-height: 1.55; color: var(--c-text, #202124); }
+  /* ★世帯数を超えた町とその理由（2026-12-10） */
+  .rb-ovh { margin-top: 8px; border: 1px solid #f6c26b; background: #fef7e0; border-radius: 6px; padding: 6px 10px; font-size: 14px; line-height: 1.5; }
+  .rb-ovh .t { font-weight: 700; color: #b06000; }
+  .rb-ovh .tw { margin-top: 4px; }
+  .rb-ovh .r { white-space: pre-wrap; word-break: break-word; margin-left: 1em; }
+  .rb-ovh .w { margin-left: 1em; color: #c5221f; font-weight: 700; }
+  /* ★理由を書く画面（2026-12-10）。全面を覆う・閉じるボタンなし（入力画面に戻れない）。
+     z-index は確認の窓・期限切れのバー（90）より下、カレンダー（80）より上 */
+  .ovh { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 85; background: #fff; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .ovh-box { max-width: 640px; margin: 0 auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+  .ovh h2 { font-size: 18px; margin: 4px 0 10px; color: #b06000; }
+  .ovh-hd { font-weight: 700; margin: 12px 0 4px; }
+  .ovh-it { border: 1px solid var(--c-border, #dadce0); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+  .ovh-it .tw { font-weight: 700; font-size: 16px; }
+  .ovh-it .nb { font-size: 14px; margin: 2px 0 6px; }
+  .ovh-it .nb b { color: #c5221f; }
+  .ovh-it textarea { width: 100%; box-sizing: border-box; min-height: 72px; font-size: 16px; }
+  .ovh-it.ng { border-color: #c5221f; }
+  body.ovh-open { overflow: hidden; }
   .rb-tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 6px; margin-left: 4px; }
   .spin { display: inline-block; width: 16px; height: 16px; border: 2px solid #fff; border-top-color: transparent;
           border-radius: 50%; animation: sp 0.8s linear infinite; vertical-align: -3px; margin-right: 6px; }
@@ -957,6 +976,19 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
 <div id="calModal" class="install-modal hidden" style="z-index:80" role="dialog" aria-modal="true" aria-label="カレンダー">
   <div class="install-bar"><b>📅 カレンダー</b><button type="button" class="install-close" onclick="App.closeMyCal()">閉じる</button></div>
   <div id="calModalBody" style="padding:16px;overflow:auto;flex:1;max-width:640px;width:100%;box-sizing:border-box;margin:0 auto"></div>
+</div>
+<!-- ★世帯数を超えた町の理由（2026-12-10 社長依頼）。報告（とGPS画像）を送ったあとに出る。
+     閉じるボタンは置かない＝入力画面には戻れない。理由を送ると閉じて「これで報告は完了です」 -->
+<div id="ovhView" class="ovh hidden" role="dialog" aria-modal="true" aria-label="世帯数を超えた理由">
+  <div class="ovh-box">
+    <h2>⚠ 世帯数より多く配った町があります</h2>
+    <div class="msg msg-warn"><b>まだ報告は完了していません。</b><br><span id="ovhIntro"></span>下の町は、配った部数がその町の世帯数を上回っています。<br>町ごとに理由を書いて送信すると、報告が完了します。</div>
+    <div id="ovhHead" class="ovh-hd"></div>
+    <div id="ovhList"></div>
+    <div class="case-info">※部数を打ち間違えた場合は、理由に「入力ミス」と書いて送信し、そのあと「履歴」タブ →「✏️ 数字を修正」から申請してください。</div>
+    <div id="ovhMsg"></div>
+    <button type="button" id="ovhSend" class="btn-primary" onclick="App.ovhSubmit()">理由を送信して報告を完了する</button>
+  </div>
 </div>
 <!-- ★PC表示のときだけ、右上のアイコンでログイン情報をポップアップで出す（2026-11-07 社長依頼） -->
 <div id="acctPop" class="acct-pop hidden" role="dialog" aria-label="ログイン情報">
@@ -2785,6 +2817,8 @@ var App = (function() {
     $('bottomNav').classList.toggle('dense', visibleTabs >= 6);
     $('bottomNav').classList.toggle('dense7', visibleTabs >= 7);   // ⏰残業タブが出る管理者（2026-08-25）
     applyLayout();   // ★PC表示（管理者が PC で開いたときだけ）
+    // ★世帯数を超えた町の理由がまだの報告（2026-12-10）。開き直しても、理由を送るまで最初にこの画面を出す
+    (res.pendingOverHh || []).forEach(function(e) { openOverHh(e, { intro: '報告は受け付けています。' }); });
     return true;
   }
 
@@ -4431,7 +4465,11 @@ var App = (function() {
         if (gpsAfter) {
           clearDraft();   // 報告そのものは受け付け済み（下書きを残すと次回に同じ報告を誤って復元する）
           uploadGpsSequential(doneUuid, res);
-        } else clearFormAfterSuccess();
+        } else {
+          clearFormAfterSuccess();
+          // ★世帯数を超えた町がある＝理由の画面へ（2026-12-10）。理由を送るまで「完了」とは言わない
+          if (res.overHh) openOverHh(res.overHh, { intro: '報告は受け付けました。', doneHtml: $('resultArea').innerHTML });
+        }
       } else if (res.code === 'E_LOCK_TIMEOUT' && res.retryable) {
         if (state.retryCount >= 3) {
           showResult({ ok: false, code: 'E_LOCK_TIMEOUT',
@@ -4788,6 +4826,12 @@ var App = (function() {
           else if (up.caseRef) { up.caseRef.done = true; renderReportCases(); }   // 別の案件を開いていても、送った案件だけを済みにする
           // ★ここで初めて完了を出す（clearFormAfterSuccess の再描画より後に書く＝消されない）
           showResult(up.res);
+          if (up.res && up.res.overHh) {
+            // ★世帯数を超えた町がある＝まだ完了ではない。理由の画面へ進む（2026-12-10 社長依頼）
+            area.innerHTML = area.innerHTML + '<div class="msg msg-ok">📷 GPS画像 ' + up.saved + '枚をGoogleドライブに保存しました。</div>';
+            openOverHh(up.res.overHh, { intro: '報告とGPS画像は受け付けました。', doneHtml: area.innerHTML });
+            return;
+          }
           area.innerHTML = area.innerHTML + '<div class="msg msg-ok">📷 GPS画像 ' + up.saved +
             '枚をGoogleドライブに保存しました。これで報告は完了です。</div>';
           hapticOk();   // ★#16 報告が全部終わった合図
@@ -4825,6 +4869,122 @@ var App = (function() {
   }
 
   function retryGps() { uploadGpsSequential(); }
+
+  // ═══ ★世帯数を超えた町の理由（2026-12-10 社長依頼）═══
+  //   配った部数がその町の世帯数（予定登録で入れた世帯数）を上回ったら、報告とGPS画像を送ったあとにこの画面へ進む。
+  //   ・全面を覆い、閉じるボタンは無い＝入力画面には戻れない。理由を送って初めて「これで報告は完了です」と出す。
+  //   ・判定はサーバ（res.overHh）。理由を送る前に閉じても、開き直すと最初にこの画面が出る（whoami の pendingOverHh）。
+  //   ・理由は町ごとに1つずつ（社長決定）。
+  /**
+   * @param {object} entry {reportUuid, caseNo, storeClean, date, items:[{town, qty, hh}]}
+   * @param {{intro:string, doneHtml:string}=} opt intro＝上の案内の書き出し／doneHtml＝理由を送ったあとに出す報告の結果
+   */
+  function openOverHh(entry, opt) {
+    if (!entry || !entry.reportUuid || !entry.items || !entry.items.length) return false;
+    var q = state.overHhQueue || (state.overHhQueue = []);
+    if (!q.some(function(e) { return e.reportUuid === entry.reportUuid; })) q.push(entry);
+    if (opt && opt.intro) state.ovhIntro = opt.intro;
+    if (opt && opt.doneHtml) state.ovhDoneHtml = opt.doneHtml;
+    renderOverHh();
+    return true;
+  }
+  function renderOverHh() {
+    var v = $('ovhView'); if (!v) return;
+    var cur = (state.overHhQueue || [])[0];
+    if (!cur) { closeOverHh(); return; }
+    $('ovhIntro').textContent = state.ovhIntro || '報告は受け付けました。';
+    // ★同じ報告を表示中なら作り直さない（書きかけの理由を消さない）
+    if (state.ovhShown !== cur.reportUuid) {
+      state.ovhShown = cur.reportUuid;
+      var d = String(cur.date || '');
+      var dd = /^\d{4}-\d{2}-\d{2}$/.test(d) ? Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) + '(' + rbDow(d) + ') ' : (d ? d + ' ' : '');
+      $('ovhHead').textContent = dd + (cur.storeClean || cur.caseNo || '');
+      var fmt = function(n) { return Number(n || 0).toLocaleString('en-US'); };
+      $('ovhList').innerHTML = cur.items.map(function(it, i) {
+        return '<div class="ovh-it" id="ovhIt' + i + '"><div class="tw">' + esc(it.town) + '</div>' +
+          '<div class="nb">配った部数 <b>' + fmt(it.qty) + '部</b> ／ 世帯数 ' + fmt(it.hh) + '（' + fmt(it.qty - it.hh) + '部 多い）</div>' +
+          '<textarea id="ovhR' + i + '" maxlength="300" placeholder="世帯数より多く配った理由" oninput="App.ovhKeep()"></textarea></div>';
+      }).join('');
+      // ★書きかけを戻す（ほかのアプリへ移ったあいだに画面が読み込み直されても消えないように）
+      var dr = ovhDraftGet(cur.reportUuid);
+      cur.items.forEach(function(it, i) { var ta = $('ovhR' + i); if (ta && dr[it.town]) ta.value = dr[it.town]; });
+      $('ovhMsg').innerHTML = '';
+      v.scrollTop = 0;
+    }
+    var b = $('ovhSend');
+    if (b && !state.ovhSending) { b.disabled = false; b.textContent = '理由を送信して報告を完了する'; }
+    v.classList.remove('hidden');
+    if (document.body) document.body.classList.add('ovh-open');
+  }
+  // ★書きかけの理由を端末に残す（点検 2026-12-10）。理由を書く途中でほかのアプリ（LINE WORKS 等）へ移ると、
+  //   スマホは画面を捨てて読み込み直すことがある。開き直すと同じ画面は出るが、書いた文が消えていた。
+  //   残すのは「いま表示している報告」の1件分だけ。理由を送れたら消す。
+  var OVH_DRAFT_KEY = 'hipos_ovh_draft';
+  function ovhDraftGet(uuid) {
+    try { var d = JSON.parse(lsGet(OVH_DRAFT_KEY) || 'null'); if (d && d.u === uuid && d.r) return d.r; } catch (e) {}
+    return {};
+  }
+  function ovhKeep() {
+    var cur = (state.overHhQueue || [])[0];
+    if (!cur) return;
+    var r = {};
+    cur.items.forEach(function(it, i) { var ta = $('ovhR' + i); var v = ta ? String(ta.value || '') : ''; if (v) r[it.town] = v; });
+    lsSet(OVH_DRAFT_KEY, JSON.stringify({ u: cur.reportUuid, r: r }));
+  }
+  function closeOverHh() {
+    state.ovhShown = '';
+    var v = $('ovhView'); if (v) v.classList.add('hidden');
+    if (document.body) document.body.classList.remove('ovh-open');
+  }
+  function ovhSubmit() {
+    if (state.ovhSending) return;
+    var cur = (state.overHhQueue || [])[0];
+    if (!cur) { closeOverHh(); return; }
+    var reasons = [], empty = [], firstNg = null;
+    cur.items.forEach(function(it, i) {
+      var ta = $('ovhR' + i), box = $('ovhIt' + i);
+      var val = String((ta && ta.value) || '').trim();
+      if (box) box.classList.toggle('ng', !val);
+      if (!val) { empty.push(it.town); if (!firstNg) firstNg = ta; }
+      reasons.push({ town: it.town, reason: val });
+    });
+    if (empty.length) {
+      $('ovhMsg').innerHTML = '<div class="msg msg-err">理由が書かれていない町があります：' + esc(empty.join('、')) + '</div>';
+      if (firstNg && firstNg.focus) firstNg.focus();
+      return;
+    }
+    var btn = $('ovhSend');
+    var back = function() { state.ovhSending = false; if (btn) { btn.disabled = false; btn.textContent = '理由を送信して報告を完了する'; } };
+    state.ovhSending = true;
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span>送信中…'; }
+    $('ovhMsg').innerHTML = '';
+    api({ action: 'submitOverHhReason', reportUuid: cur.reportUuid, reasons: reasons }).then(function(res) {
+      back();
+      // ★報告が見つからない（管理者が報告の行を消した等）＝理由はもう要らない。
+      //   ここで止めると、閉じるボタンの無い画面から二度と出られなくなる（点検 2026-12-10）。
+      if (res && res.code === 'E_NOT_FOUND') res = { ok: true, code: 'NOT_NEEDED', message: 'この報告は見つからないため、理由は不要になりました。' };
+      if (!res || !res.ok) { $('ovhMsg').innerHTML = errHtml(res || {}, '送信できませんでした'); return; }
+      lsDel(OVH_DRAFT_KEY);
+      state.overHhQueue = (state.overHhQueue || []).filter(function(e) { return e.reportUuid !== cur.reportUuid; });
+      if (state.overHhQueue.length) { renderOverHh(); return; }   // まだ別の報告の理由待ちがある
+      var done = state.ovhDoneHtml || '';
+      state.ovhDoneHtml = ''; state.ovhIntro = '';
+      closeOverHh();
+      var msg = res.message || '理由を受け付けました。これで報告は完了です。';
+      var area = $('resultArea');
+      if (area && done) {
+        area.innerHTML = done + '<div class="msg msg-ok">✅ ' + esc(msg) + '</div>';
+        if (area.scrollIntoView) area.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        showOkToast('✅ ' + msg);   // 開き直したときに出た画面（報告の結果は手元に無い）
+      }
+      hapticOk();   // ★#16 報告が全部終わった合図
+    }).catch(function() {
+      back();
+      $('ovhMsg').innerHTML = '<div class="msg msg-err">送信できませんでした（電波状況を確認してください）。' +
+        '<br>書いた理由は残っています。電波の良い場所で、もう一度ボタンを押してください。</div>';
+    });
+  }
 
   /** 画像の保存中は、ほかの案件・修正・追加に移らせない（送っている報告と取り違えないため） */
   function gpsBusyBlock() {
@@ -7301,9 +7461,17 @@ var App = (function() {
     //   サーバが作れなかったとき（明細が読めない・古いGAS）は出さない。見出しは付けない（2026-12-10 社長「報告の中身というワードは不要」）
     var memo = (typeof x.memo === 'string' && x.memo.trim())
       ? '<div class="rb-memo">' + esc(x.memo) + '</div>' : '';
+    // ★世帯数を超えた町と、スタッフが書いた理由（2026-12-10 社長依頼）
+    var ovh = (x.overHh && x.overHh.length)
+      ? '<div class="rb-ovh"><div class="t">⚠ 世帯数を超えた町</div>' + x.overHh.map(function(o) {
+          var n = function(v) { return Number(v || 0).toLocaleString('en-US'); };
+          return '<div class="tw">' + esc(o.town) + '　' + n(o.qty) + '部 ／ 世帯数 ' + n(o.hh) + '</div>' +
+            (o.reason ? '<div class="r">理由：' + esc(o.reason) + '</div>' : '<div class="w">理由はまだ書かれていません</div>');
+        }).join('') + '</div>'
+      : '';
     return '<div class="rb-rep"><div class="hd"><span>' + Number(x.date.slice(5, 7)) + '/' + Number(x.date.slice(8, 10)) +
       '(' + rbDow(x.date) + ') ' + esc(x.store) + role + '</span></div>' +
-      '<div class="nums">' + nums + '</div><div>' + gps + link + '</div>' + memo + '</div>';
+      '<div class="nums">' + nums + '</div><div>' + gps + link + '</div>' + ovh + memo + '</div>';
   }
 
   function rbOpenCell(staffId, date) {
@@ -9508,6 +9676,8 @@ var App = (function() {
     updateRegEditHh: updateRegEditHh,   // ★登録済みの編集で行数を表示（2026-11-09）
     openInstallGuide: openInstallGuide, closeInstallGuide: closeInstallGuide,
     onGpsSelect: onGpsSelect, removeGpsFile: removeGpsFile, retryGps: retryGps,
+    ovhSubmit: ovhSubmit,   // ★世帯数を超えた町の理由（2026-12-10）
+    ovhKeep: ovhKeep,       // ★書きかけの理由を端末に残す（点検 2026-12-10）
     switchTab: switchTab, pickCase: pickCase,
     toggleRep: toggleRep, correctReport: correctReport, addGpsToReport: addGpsToReport,
     onGpsAddSelect: onGpsAddSelect, logout: logout, copyEmail: copyEmail,

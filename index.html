@@ -5390,9 +5390,12 @@ var App = (function() {
     return { towns: towns, households: anyHh ? hh : [] };
   }
   /**
-   * ★2026-11-09 社長指示: 配布エリアと世帯数の「行数」をそろえる。そろっていないと登録・保存できない。
-   *   ・数えるのは中身のある行。世帯数を1行も入れない（世帯数を使わない案件）ときは止めない。
-   *   ・行数が同じでも、空の行の位置がずれていると町と世帯数が1行ずれて並ぶ（zipTownsHouseholds は行の位置で組む）ので、それも止める。
+   * 配布エリアと世帯数の「行数」がそろっているか（2026-11-09 社長指示）。
+   *   ★2026-12-10 社長指示で「そろっていないと登録・保存できない」→「黄色の注意だけ・登録はできる」に変更。
+   *     そろっていないときは**世帯数を保存しない**（submitRegister / regDoSave）。町と世帯数は行の位置で組むので、
+   *     そのまま保存すると1行ずれた世帯数が町に付き、スタッフの画面の世帯数や「世帯数を超えた理由」が別の町の数字で出る。
+   *   ・数えるのは中身のある行。世帯数を1行も入れない（世帯数を使わない案件）ときは ok。
+   *   ・行数が同じでも、空の行の位置がずれていると町と世帯数が1行ずれて並ぶ（zipTownsHouseholds は行の位置で組む）ので、それも ok にしない。
    *   戻り値 { ok, towns:町の行数, hh:世帯数の行数, empty:世帯数なし, row:ずれている行（1始まり） }
    */
   function regHhLineCheck(townsText, hhText) {
@@ -5413,10 +5416,13 @@ var App = (function() {
     if (!c.towns && !c.hh) return { html: '', cls: 'case-info' };
     var head = '配布エリア <b>' + c.towns + '行</b> ／ 世帯数 <b>' + (c.empty ? 'なし' : c.hh + '行') + '</b>';
     if (!c.ok) {
+      // ★注意だけ（黄色）。登録・保存はできる（2026-12-10 社長指示）
       var why = c.row
-        ? c.row + '行目で、片方だけが空になっています（このままだと町と世帯数が1行ずれて並びます）。空の行を消すか、「－」を入れてください。'
-        : '行数が合っていません。世帯数が分からない町には「－」を入れて、同じ行数にしてください。';
-      return { html: '⚠️ ' + head + '<br>' + why + '<br><b>このままでは' + verb + 'できません。</b>', cls: 'msg msg-err' };
+        ? c.row + '行目で、片方だけが空になっています（町と世帯数が1行ずれて並びます）。'
+        : '配布エリアと世帯数の行数が合っていません。';
+      return { html: '⚠️ ' + head + '<br>' + why + '<br>このまま' + verb + 'できますが、この案件では世帯数を使いません' +
+                     '（町名の横の世帯数や、世帯数を超えたときの理由の画面は出ません）。' +
+                     '<br>使うときは、世帯数が分からない町に「－」を入れて行数をそろえてください。', cls: 'msg msg-warn' };
     }
     if (c.empty) return { html: head + '（世帯数を使わないときは空のままで大丈夫です）', cls: 'case-info' };
     var z = zipTownsHouseholds(townsText, hhText);
@@ -5424,13 +5430,6 @@ var App = (function() {
     z.households.forEach(function(x) { var n = hhNum(x); if (n == null) hasUnknown = true; else { total += n; hasNum = true; } });
     var tot = hasNum ? '・計 ' + total.toLocaleString('en-US') + ' 世帯' + (hasUnknown ? '（一部 －）' : '') : '';
     return { html: '✅ ' + head + tot + '（各町名の横に表示されます）', cls: 'case-info' };
-  }
-  /** 止めるときの案内（alert） */
-  function regHhLineAlert(c) {
-    return '配布エリアと世帯数の行数がそろっていません。\n\n' +
-      '配布エリア ' + c.towns + '行 ／ 世帯数 ' + c.hh + '行\n\n' +
-      (c.row ? c.row + '行目で、片方だけが空になっています。空の行を消すか、「－」を入れてください。'
-             : '世帯数が分からない町には「－」を入れて、同じ行数にしてください。\n（世帯数を使わないときは、世帯数の欄を空にしてください）');
   }
   /** 世帯数の合計＋行数の一致を表示（新規登録・regHhInfo）。 */
   function updateRegHh() {
@@ -6498,16 +6497,16 @@ var App = (function() {
             '（採番し直す前の古い予定の可能性があります）');
       return;
     }
-    // ★2026-11-09 社長指示: 配布エリアと世帯数の行数がそろっていないと保存しない
+    // ★配布エリアと世帯数の行数がそろっていなくても保存はする（2026-12-10 社長指示・注意は欄の下に黄色で出す）。
+    //   そろっていないときは世帯数を保存しない（1行ずれた世帯数を町に付けない）。
     var hhcE = regHhLineCheck(ed.townsText, ed.householdsText);
-    if (!hhcE.ok) { updateRegEditHh(); alert(regHhLineAlert(hhcE)); var eh = $('regEditHouseholds'); if (eh && eh.focus) eh.focus(); return; }
     var z = zipTownsHouseholds(ed.townsText, ed.householdsText);   // 町と世帯数を順対応でzip
     var towns = z.towns;
     if (townsOk !== true) {   // ★#5 町名でない行
       var badE = suspiciousTownLines(towns);
       if (badE.length) return uiConfirm(suspiciousTownsMsg(badE), { ok: 'このまま保存する', cancel: '戻って直す' }, function() { regDoSave(i, force, true); });
     }
-    var households = z.households;
+    var households = hhcE.ok ? z.households : [];
     // ★配布の担当がいるのに配布エリア（町）が空なら保存しない（2026-09-13・サーバと同じ決まり）。
     //   空のまま保存すると、その日の配布担当が報告できず、配布禁止物件も「禁止なし」と表示されてしまう。
     //   送迎・現場指導・当日欠勤以外は配布として数える（サーバの正規化と同じ・当日欠勤は 2026-11-15）。
@@ -6817,9 +6816,9 @@ var App = (function() {
     var sel = state.regSel || {};
     var assignments = regSelectedOrder().map(function(id) { return { staffId: id, role: sel[id] || '配布' }; });
     if (assignments.length === 0) { alert('担当者を1人以上選んでください'); return; }
-    // ★2026-11-09 社長指示: 配布エリアと世帯数の行数がそろっていないと登録しない
+    // ★配布エリアと世帯数の行数がそろっていなくても登録はする（2026-12-10 社長指示・注意は欄の下に黄色で出す）。
+    //   そろっていないときは世帯数を保存しない（1行ずれた世帯数を町に付けない）。
     var hhc = regHhLineCheck($('regTowns').value, $('regHouseholds').value);
-    if (!hhc.ok) { updateRegHh(); alert(regHhLineAlert(hhc)); var rh = $('regHouseholds'); if (rh && rh.focus) rh.focus(); return; }
     var z = zipTownsHouseholds($('regTowns').value, $('regHouseholds').value);   // 町と世帯数を順対応でzip
     var towns = z.towns;
     // ★#5（2026-11-08）: 表から貼り付けたときに「配布部数合計」「休憩/1h」などの行が混ざるのを止める（スタッフの報告画面に町として出てしまう）
@@ -6832,7 +6831,7 @@ var App = (function() {
       action: 'registerAssignEvents',
       base: base, caseNo: caseNo, label: label, distDate: distDate,
       towns: towns, assignments: assignments, note: $('regNote').value,
-      banLists: selectedBanLists(), households: z.households,
+      banLists: selectedBanLists(), households: hhc.ok ? z.households : [],
       // ★市区町村（2026-11-26）。空欄ならサーバは今の値のまま（2日目を空欄で登録しても1日目の市区町村は消えない）
       city: ($('regCity') ? $('regCity').value.trim() : ''),
       // ★⑦配布禁止リストを管理者が手で触ったか（総点検 2026-07-31）。

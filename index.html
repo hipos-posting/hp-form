@@ -249,7 +249,7 @@
   .bchk-item { border: 1px solid var(--c-border); border-radius: 8px; padding: 10px; margin-bottom: 8px; }
   .bchk-item.done { background: var(--c-ok-bg); border-color: var(--c-ok); }
   .bchk-item.na { background: #f1f3f4; }
-  .bchk-addr { font-size: 13px; font-weight: 600; line-height: 1.4; }
+  .bchk-addr { font-size: 15px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
   .bchk-addr .caution { color: var(--c-err); font-weight: 700; }
   .bchk-sub { font-size: 12px; color: var(--c-sub); margin-top: 3px; }
   .bchk-sub a { color: var(--c-primary); text-decoration: none; margin-left: 6px; white-space: nowrap; }
@@ -278,7 +278,12 @@
   .bchk-item.mis { background: #f1f3f4; border-color: #c7cacd; }
   .bchk-item.mis .bchk-addr { color: var(--c-sub); }
   .bchk-misby { font-size: 12px; color: #5f6368; font-weight: 700; margin-top: 4px; }
-  .bchk-note { font-size: 12px; color: #8a6d00; margin-top: 3px; }
+  /* ★原文と備考の2行（2026-12-10 社長指示）: 原文は大きく・備考は枠つきで読みやすく。どちらも改行をそのまま見せる */
+  .bchk-raw { white-space: pre-line; }
+  .bchk-note { font-size: 14px; color: #5c4400; background: #fff8e1; border-left: 3px solid #f0b400; border-radius: 4px;
+    padding: 6px 8px; margin-top: 6px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+  .bchk-note b { display: block; font-size: 12px; color: #8a6d00; margin-bottom: 1px; }
+  .bchk-item.mis .bchk-note { background: #f1f3f4; border-left-color: #c7cacd; color: var(--c-sub); }
   .bscope { display: flex; gap: 8px; margin: 10px 0; }
   .bscope button { flex: 1; padding: 8px 4px; border: 1px solid var(--c-border); background: #fff; font-size: 13px; border-radius: 8px; cursor: pointer; }
   .bscope button.on { background: var(--c-primary); color: #fff; border-color: var(--c-primary); font-weight: 700; }
@@ -748,7 +753,7 @@ button.spadd:disabled{color:var(--c-sub,#868e96);cursor:default}
 /* #14 小さい灰色の文字を少し大きく（屋外で読めるように） */
 .footer-note { font-size: 13px; }
 .summary .lbl { font-size: 12px; }
-.rep .meta, .assign .meta, .ban-item .note, .bchk-sub, .bchk-note, .bchk-by, .bchk-misby, .bchk-progress,
+.rep .meta, .assign .meta, .ban-item .note, .bchk-sub, .bchk-by, .bchk-misby, .bchk-progress,
 .sendtarget .lbl, .lockhint, .scd-note, .scd-time, .bchk-staff { font-size: 13px; }
 .st-badge, .assign .badge, .badge-inline { font-size: 12px; }
 .sgrid-dow span { font-size: 12px; }
@@ -3115,17 +3120,19 @@ var App = (function() {
           : '<div class="bchk-btns"><button type="button" class="bchk-one ' + (on ? 'on-avoid' : '') + '" onclick="App.toggleAvoid' + tap + '">' +
               (on ? '☑ 回避した（取り消すにはタップ）' : '☐ 回避したらタップ') + '</button></div>';
         return '<div class="bchk-item' + (on ? ' done' : (mis ? ' mis' : '')) + '">' +
-          '<div class="bchk-addr">' + (b.caution ? '<span class="caution">⚠️要注意 </span>' : '🚫 ') + esc(b.raw) +
+          // ★表示は元データの「原文」と「備考」の2行（2026-12-10 社長指示・FunGuys案件／外部案件とも）。
+          //   建物名は原文に入っているので別の行には出さない。改行はそのまま見せる
+          '<div class="bchk-addr">' + (b.caution ? '<span class="caution">⚠️要注意 </span>' : '🚫 ') + '<span class="bchk-raw">' + esc(b.raw) + '</span>' +
             // ★2026-11-26: 範囲禁止（町・団地まるごと）と、略した町名で拾ったもの（市区町村が一致）が分かるように
             (b.category === 'エリア' ? ' <span class="caution">［範囲禁止］</span>' : '') +
             (b.looseMatch ? ' <span class="bchk-loose">（配布エリアの町名の一部が一致）</span>' : '') +
             // ★2026-11-27 ⑦: 番地まで位置が取れていない禁止（地図のピンがずれているかも）
             (b.vague && b.category !== 'エリア' ? '<span class="bchk-vague">📍 位置があいまい・現地で表示を確認</span>' : '') + '</div>' +
-          '<div class="bchk-sub' + (chip ? ' has-mis' : '') + '"><span>' + (b.building ? esc(b.building) + ' ・ ' : '') + esc(b.list || '') +
+          (String(b.note || '').trim() ? '<div class="bchk-note"><b>備考</b>' + esc(String(b.note).trim()) + '</div>' : '') +
+          '<div class="bchk-sub' + (chip ? ' has-mis' : '') + '"><span>' + esc(b.list || '') +
             (b.mapUrl ? '<a href="' + esc(safeUrl(b.mapUrl)) + '" target="_blank" rel="noopener">🗾 地図</a>' : '') + '</span>' +
             chip + '</div>' +
-          (b.note ? '<div class="bchk-note">' + esc(b.note) + '</div>' : '') + who +
-          actions + '</div>';
+          who + actions + '</div>';
       }).join('');
       var total = c.bans.length, avoided = 0, mislisted = 0;
       c.bans.forEach(function(b) {

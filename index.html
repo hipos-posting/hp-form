@@ -371,6 +371,8 @@
   .reg-member.is-absent .reg-member-name::before { content: '✖ '; }
   .rb-mx td.rb-sel { outline: 2px solid var(--c-primary); outline-offset: -2px; }
   .rb-mx tr.rb-sumrow td { font-weight: 700; background: #f1f3f4; }
+  .rb-mx tr.st-grp td { background: #e8f0fe; font-weight: 700; text-align: left; position: sticky; left: 0; }   /* 名簿（拠点別）の区切り（2026-12-11） */
+  .rb-mx.st-roster .rb-nm { max-width: 10em; }
   .rb-staff { border: 1px solid var(--c-border); border-radius: 10px; margin: 8px 0; overflow: hidden; }
   .rb-staff-hd { padding: 10px 12px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
   .rb-staff-hd .nm { font-weight: 700; font-size: 15px; }
@@ -1347,7 +1349,7 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
         <textarea id="regHouseholds" rows="6" placeholder="300&#10;200&#10;150" style="margin-top:6px" oninput="App.updateRegHh()"></textarea>
         <div id="regHhInfo" class="case-info" style="margin-top:4px"></div>
         <label style="margin-top:12px">市区町村（配布禁止を正しく出すため・空欄でも登録できます）</label>
-        <div class="case-info">配布エリアの市区町村を入れると、<b>その市区町村の配布禁止だけ</b>が出ます（同じ町名の別の市の禁止は出ません）。町名を略して書いたとき（例「嵯峨天龍寺」）も拾います。配布エリアが<b>2つ以上の市区町村にまたがるときは［＋ 市区町村を追加］</b>で欄を足して、<b>1つの欄に1つの市区町村</b>を入れます（入れた市区町村の配布禁止はどれも出ます）。空欄なら今までどおり町名だけで照合します。<br>配布エリアを貼ると、<b>国の町名一覧と突き合わせて市区町村を自動で入れます</b>（またがるときは欄を分けて入れます・決められないときは候補だけ出します）。見つからない町名も知らせます。</div>
+        <div class="case-info">配布エリアの市区町村を入れると、<b>その市区町村の配布禁止だけ</b>が出ます（同じ町名の別の市の禁止は出ません）。町名を略して書いたとき（例「嵯峨天龍寺」）も拾います。配布エリアが<b>2つ以上の市区町村にまたがるときは［＋ 市区町村を追加］</b>で欄を足して、<b>1つの欄に1つの市区町村</b>を入れます（入れた市区町村の配布禁止はどれも出ます）。<b>市区町村は案件ごと</b>（同じ案件番号のすべての日に効く）で、2日目以降の登録では前の日の市区町村に足されます。空欄なら今までどおり町名だけで照合します。<br>配布エリアを貼ると、<b>国の町名一覧と突き合わせて市区町村を自動で入れます</b>（またがるときは欄を分けて入れます・決められないときは候補だけ出します）。見つからない町名も知らせます。</div>
         <input type="hidden" id="regCity" value="" autocomplete="off">
         <div id="regCityRows"></div>
         <button type="button" class="rolebtn cityrow-add" onclick="App.cityRowAdd('new')">＋ 市区町村を追加</button>
@@ -1556,6 +1558,11 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
       <!-- ★専用リンクの配布状況（アルバイト導入期向け・2026-11-07）。数字を押すとその人たちだけを一覧に出す -->
       <div id="stLinkStatus"></div>
       <!-- ★絞り込み（2026-11-07 社長要望: 担当者を見つけやすく） -->
+      <!-- ★名簿（拠点別）（2026-12-11 社長「確認はアプリがメイン」）＝報告DBの「名簿（拠点別）」タブと同じ並び。下の絞り込みはどちらにも効く -->
+      <div class="rb-modes" style="margin-top:10px">
+        <button type="button" class="subtab on" id="stViewList" onclick="App.stView('list')">一覧（権限・リンク）</button>
+        <button type="button" class="subtab" id="stViewRoster" onclick="App.stView('roster')">名簿（拠点別）</button>
+      </div>
       <div class="regfilter">
         <input type="text" id="stSearch" class="regsearch" placeholder="🔍 氏名・ID・メールで検索" oninput="App.stOnSearch()" autocomplete="off">
         <div class="regfrow" id="stBasePills"></div>
@@ -1572,7 +1579,7 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
       <h2>📊 スタッフ別の配布報告</h2>
       <div class="case-info">拠点と月を選ぶと、スタッフごとの報告が見られます。<b>表のマス</b>か<b>名前</b>を押すと、その日の中身（店舗・部数・配布時間・GPS）が出ます。</div>
       <div class="rb-bar" id="rbBases"></div>
-      <div class="rb-month">
+      <div class="rb-month" id="rbMonthBar">
         <button type="button" onclick="App.rbMonth(-1)" aria-label="前の月">‹</button>
         <b id="rbMonthLabel"></b>
         <button type="button" onclick="App.rbMonth(1)" aria-label="次の月">›</button>
@@ -1580,6 +1587,7 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
       <div class="rb-modes">
         <button type="button" class="subtab on" id="rbModeMatrix" onclick="App.rbMode('matrix')">日×スタッフの表</button>
         <button type="button" class="subtab" id="rbModeStaff" onclick="App.rbMode('staff')">スタッフ別</button>
+        <button type="button" class="subtab" id="rbModeAbsent" onclick="App.rbMode('absent')">当日欠勤</button>
       </div>
       <div id="rbSummary"></div>
       <!-- ★#20（2026-11-08）: PCでは、押したマスの中身を表の右に出す（スマホは今まで通り下） -->
@@ -1596,6 +1604,7 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
     <div class="subtabs" id="saSubBar" style="display:none">
       <button type="button" class="subtab on" id="saSubDays" onclick="App.saSubTab('days')">出勤日の登録</button>
       <button type="button" class="subtab" id="saSubPlan" onclick="App.saSubTab('plan')">シフトの日程</button>
+      <button type="button" class="subtab" id="saSubStatus" onclick="App.saSubTab('status')">提出状況</button>
     </div>
 
     <div id="saDaysPane">
@@ -1623,6 +1632,18 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
       <div class="footer-note">保存すると、選んだ日はカレンダーに10:00〜19:00で登録され、外した日は取消されます。月ごとに保存してください。</div>
     </div>
     </div><!-- /saDaysPane -->
+
+    <!-- ═══ シフト提出状況（管理者・2026-12-11 社長「確認はアプリがメイン」）＝運用データ管理シートの「シフト提出状況」タブと同じ中身 ═══ -->
+    <div id="saStatusPane" style="display:none">
+      <div class="card">
+        <h2>シフト提出状況</h2>
+        <div class="case-info" id="ssTitle">誰がシフトを出したか・まだかを拠点ごとに見られます（配布員だけ・管理者は含みません）。</div>
+        <div class="rb-bar" id="ssBases"></div>
+        <div id="ssSummary"></div>
+        <div id="ssBody"><div class="empty">読み込み中…</div></div>
+        <button type="button" class="btn-ghost" onclick="App.loadShiftStatus()" style="margin-top:10px">↻ 更新</button>
+      </div>
+    </div><!-- /saStatusPane -->
 
     <!-- ═══ シフトの日程（管理者・スタッフの提出の締切と期間を決める・2026-09-16） ═══ -->
     <div id="saPlanPane" style="display:none">
@@ -1884,7 +1905,7 @@ var App = (function() {
     shiftLoadError: '',     // 日程を読み込めなかった理由（空でなければカードを描かず、読み込み直す案内を出す）
     shiftForm: null,        // 編集中フォーム {no, key, cycle, days:{date:kubun}, note}
     saForm: null,           // 管理者シフト管理 {staffId, name, base, configured, viewY, viewM, selected:{}, today, dirty}
-    saSub: 'days',          // シフト管理のサブタブ（'days'=出勤日の登録 / 'plan'=シフトの日程）
+    saSub: 'days',          // シフト管理のサブタブ（'days'=出勤日の登録 / 'plan'=シフトの日程 / 'status'=提出状況）
     spForm: null,           // シフトの日程 {base, ym, loading, saving, data(サーバの応答), slots:[{slot,…}], seq}
     perf: null,             // ★読み込み速度の実測（{waitMs, serverMs, netMs, timing, at}）
     tab: 'home'
@@ -1988,6 +2009,8 @@ var App = (function() {
     listPendingAmends: true,        // handleListPendingAmends: 修正申請・元の明細を読むだけ
     listMyRegistrations: true,      // handleListMyRegistrations: 配布割当・報告・案件台帳を読むだけ
     getAssignDetails: true,         // handleGetAssignDetails: 配布割当とカレンダーの予定本文を読むだけ
+    shiftStatusBoard: true,         // handleShiftStatusBoard: 名簿・シフト・シフト提出・シフト日程を読むだけ（シフト提出状況・2026-12-11）
+    absenceBoard: true,             // handleAbsenceBoard: 配布割当・案件台帳・名簿を読むだけ（当日欠勤の回数・2026-12-11）
     reportBoard: true,              // handleReportBoard: 報告・割当・GPS索引・名簿を読むだけ（ReportBoard.load・書き込みなし）
     listOtherEvents: true,          // handleListOtherEvents: 拠点カレンダーの予定を読むだけ（失敗は Logger.log のみ）
     overtimeBoard: true,            // handleOvertimeBoard: 残業シート・名簿を読むだけ
@@ -5693,7 +5716,10 @@ var App = (function() {
       el.box.innerHTML = tc.html; return;
     }
     var auto = false;
-    if (!opts.noAuto && r.confident && r.cityText && el.city) {
+    // ★編集で、ほかの日がある案件は自動で入れない（その日の市区町村だけが入ると、ほかの日の配布禁止が消える・2026-12-11 点検）。
+    //   候補とボタンは出す（押すかどうかは管理者が決める・上に「ほかの日にも効く」と出ている）
+    var noAutoOther = scope === 'edit' && regEditHasOtherDays();
+    if (!opts.noAuto && !noAutoOther && r.confident && r.cityText && el.city) {
       var cur0 = String(el.city.value || '').trim();
       if ((!cur0 && !tc.touched) || (tc.autoText && cur0 === tc.autoText)) {
         if (cur0 !== r.cityText) cityTextSet(scope, el, r.cityText);   // 同じなら並べ直さない（打っている欄を消さない）
@@ -6542,6 +6568,7 @@ var App = (function() {
            (function() { var r = regHhLineInfo(ed.townsText || '', ed.householdsText || '', '保存');
              return '<div id="regEditHhInfo" class="' + r.cls + '" style="margin-top:4px">' + r.html + '</div>'; })() +
            '<label style="margin-top:8px">市区町村（配布禁止の絞り込み・空欄＝町名だけで照合・またがるときは欄を追加）</label>' +
+           regEditOtherDaysNote(ed) +
            // ★欄を足して複数入れる（2026-12-11）。保存する値は「・」でつないだ1つの文字（隠した欄）
            '<input type="hidden" id="regEditCity" value="' + esc(ed.cityText || '') + '">' +
            '<div id="regEditCityRows">' + cityRowsHtml('edit', cityRowsSplit(ed.cityText || '')) + '</div>' +
@@ -6561,6 +6588,19 @@ var App = (function() {
            '</div>' +
            '</div>';
   }
+
+  /**
+   * ★この案件にほかの配布日があるときの注意（2026-12-11 点検）。
+   *   市区町村は案件ごとに1つ（すべての日に効く）なのに、町は日ごと。ほかの日の町の市区町村を消すと、その日の配布禁止が出なくなる
+   */
+  function regEditOtherDaysNote(ed) {
+    var days = (ed && ed.otherDays) || [];
+    if (!days.length) return '';
+    var list = days.map(function(d) { var m = String(d).match(/^\d{4}-(\d{2})-(\d{2})/); return m ? Number(m[1]) + '/' + Number(m[2]) : String(d); }).join('、');
+    return '<div class="townchk-warn townchk-outside regcity-days">⚠ この案件は<b>ほかの日（' + esc(list) + '）</b>にも配ります。市区町村は<b>すべての日に効きます</b>。' +
+           '<br><span>ほかの日の町の市区町村は消さないでください（消すと、その日の配布禁止が出なくなります）。</span></div>';
+  }
+  function regEditHasOtherDays() { return !!(state.regEdit && state.regEdit.otherDays && state.regEdit.otherDays.length); }
 
   // 編集フォームの配布禁止（FunGuys案件／外部案件・ed.banSel は {種類: true}）
   function regEditBanListHtml() {
@@ -6605,6 +6645,7 @@ var App = (function() {
         state.regEdit.townsText = (res.towns || []).join('\n');
         state.regEdit.householdsText = (res.households || []).join('\n');
         state.regEdit.cityText = String(res.city || '');   // 市区町村（2026-11-26）
+        state.regEdit.otherDays = Array.isArray(res.otherDays) ? res.otherDays : [];   // ★この案件のほかの配布日（市区町村は案件ごと・2026-12-11 点検）
         // ★保存されている選択（以前のリスト名も）を FunGuys案件／外部案件 に読み替える（2026-11-12）
         state.regEdit.banSel = {}; state.regEdit.banSel[banCatOfSaved(res.banLists || [], res.label || '')] = true;
         state.regEdit.note = res.note || '';
@@ -6657,7 +6698,7 @@ var App = (function() {
   }
 
   // 保存＝望む状態を一括送信（報告者を外す場合は確認→force再送）
-  function regDoSave(i, force, townsOk) {
+  function regDoSave(i, force, townsOk, cityOk) {
     regEditSyncFields();
     var ed = state.regEdit; if (!ed || ed.i !== i) return;
     if (ed.detailFailed) { alert('この予定の詳細を読み込めませんでした。「↻ 一覧を更新」してからやり直してください（そのまま保存すると世帯数・配布禁止リストが消える恐れがあります）'); return; }
@@ -6680,7 +6721,7 @@ var App = (function() {
     var towns = z.towns;
     if (townsOk !== true) {   // ★#5 町名でない行
       var badE = suspiciousTownLines(towns);
-      if (badE.length) return uiConfirm(suspiciousTownsMsg(badE), { ok: 'このまま保存する', cancel: '戻って直す' }, function() { regDoSave(i, force, true); });
+      if (badE.length) return uiConfirm(suspiciousTownsMsg(badE), { ok: 'このまま保存する', cancel: '戻って直す' }, function() { regDoSave(i, force, true, cityOk); });
     }
     var households = hhcE.ok ? z.households : [];
     // ★配布の担当がいるのに配布エリア（町）が空なら保存しない（2026-09-13・サーバと同じ決まり）。
@@ -6702,14 +6743,18 @@ var App = (function() {
       households: households, banLists: banLists,
       city: String(ed.cityText || '').trim(),   // ★市区町村（空＝消す・2026-11-26）
       assignments: members.map(function(m) { return { staffId: m.staffId, role: m.role || '' }; }),
-      force: !!force
+      force: !!force,
+      cityOk: cityOk === true   // ★ほかの日の配布禁止が出なくなる市区町村でも保存してよいと確かめた（2026-12-11 点検）
     }).then(function(res) {
       if (res.ok) {
         state.regEdit = null;
         $('regListResult').innerHTML = '<div class="msg msg-ok">' + esc(res.message || '更新しました') + '</div>';
         loadRegistrations();
       } else if (res.code === 'E_REPORTED' && res.needsConfirm) {
-        uiConfirm(res.message, { ok: '保存する' }, function() { regDoSave(i, true, true); },
+        uiConfirm(res.message, { ok: '保存する' }, function() { regDoSave(i, true, true, cityOk); },
+          function() { $('regListResult').innerHTML = ''; });
+      } else if (res.code === 'E_CITY_HIDES_OTHER_DAYS' && res.needsConfirm) {
+        uiConfirm(res.message, { ok: 'このまま保存する', cancel: '戻って直す' }, function() { regDoSave(i, force, true, true); },
           function() { $('regListResult').innerHTML = ''; });
       } else {
         $('regListResult').innerHTML = errHtml(res, 'エラー');
@@ -7540,6 +7585,7 @@ var App = (function() {
 
   function loadReportBoard() {
     var rb = rbState();
+    if (rb.mode === 'absent') { loadAbsentBoard(); return; }   // 当日欠勤の表は別に読む（［↻ 更新］もここを通る）
     var seq = ++rb.seq;   // 遅れて届いた古い応答は捨てる（拠点や月を続けて押したとき）
     rb.data = null; rb.sel = null;   // 前の拠点・月の中身は捨てる（読み込み中に表/スタッフ別を押しても出さない）
     rbRenderControls();
@@ -7568,10 +7614,107 @@ var App = (function() {
     $('rbMonthLabel').textContent = rbYmLabel(rb.month);
     $('rbModeMatrix').classList.toggle('on', rb.mode === 'matrix');
     $('rbModeStaff').classList.toggle('on', rb.mode === 'staff');
+    $('rbModeAbsent').classList.toggle('on', rb.mode === 'absent');
+    $('rbMonthBar').style.display = rb.mode === 'absent' ? 'none' : '';   // 当日欠勤は直近12か月をまとめて出すので月の切替は無い
   }
-  function rbBase(b) { var rb = rbState(); rb.base = b; loadReportBoard(); }
+  function rbBase(b) {
+    var rb = rbState(); rb.base = b;
+    if (rb.mode === 'absent') {   // 当日欠勤は読んだ表を拠点で絞るだけ（報告の表は拠点が変わったので次に開くとき読み直す）
+      rb.seq++; rb.data = null; rb.absSel = null;
+      rbRenderControls(); rbRenderAbsent(); return;
+    }
+    loadReportBoard();
+  }
   function rbMonth(d) { var rb = rbState(); rb.month = rbShiftYm(rb.month, d); loadReportBoard(); }
-  function rbMode(m) { var rb = rbState(); rb.mode = m; rbRenderControls(); rbRender(); }
+  function rbMode(m) {
+    var rb = rbState(), was = rb.mode;
+    rb.mode = m; rbRenderControls();
+    if (m === 'absent') { rb.seq++; rb.data = null; loadAbsentBoard(); return; }   // 開くたびに読み直す（読み込み中の報告の表は捨てる＝戻ったら読み直す）
+    if (was === 'absent' || !rb.data) { loadReportBoard(); return; }   // 当日欠勤から戻ったら報告の表を読み直す
+    rbRender();
+  }
+
+  // ─── ✖ 当日欠勤のスタッフ別・月ごとの回数（2026-12-11 社長「確認はアプリがメイン」） ───
+  //   中身はサーバの AbsenceSheet.load（シートの「当日欠勤」タブと同じ）。画面は拠点で絞って並べるだけ。
+  function loadAbsentBoard() {
+    var rb = rbState();
+    rb.absSeq = (rb.absSeq || 0) + 1;
+    var seq = rb.absSeq;
+    rb.absent = null; rb.absSel = null;
+    $('rbSummary').innerHTML = '';
+    $('rbDetail').innerHTML = '';
+    if ($('rbSplit')) $('rbSplit').classList.remove('has-detail');
+    $('rbBody').innerHTML = '<div class="empty"><span class="spin" style="border-color:var(--c-primary);border-top-color:transparent"></span> 読み込み中…</div>';
+    api({ action: 'absenceBoard' }).then(function(res) {
+      if (seq !== rb.absSeq || rb.mode !== 'absent') return;
+      if (!res || !res.ok) { $('rbBody').innerHTML = errHtml(res || {}, '読み込めませんでした'); return; }
+      rb.absent = res.board;
+      rbRenderAbsent();
+    }).catch(function(e) {
+      if (seq !== rb.absSeq || rb.mode !== 'absent') return;
+      $('rbBody').innerHTML = '<div class="msg msg-err">接続できません: ' + esc(e.message) + '</div>';
+    });
+  }
+  function rbAbsentRows() {
+    var rb = rbState(), bd = rb.absent;
+    if (!bd) return [];
+    var out = [];
+    (bd.rows || []).forEach(function(r, i) {
+      if (rb.base && String(r[2] || '') !== rb.base) return;
+      out.push({ row: r, notes: (bd.notes || [])[i] || [] });
+    });
+    return out;
+  }
+  function rbRenderAbsent() {
+    var rb = rbState(), bd = rb.absent;
+    if (!bd) return;
+    var list = rbAbsentRows(), months = bd.months || [];
+    var total = 0;
+    list.forEach(function(x) { total += Number(x.row[x.row.length - 1]) || 0; });
+    $('rbSummary').innerHTML = '<div class="rb-sum">✖ 当日欠勤 合計 <b>' + total + '日</b>' + (rb.base ? '（' + esc(rb.base) + '）' : '') + ' ／ <b>' + list.length + '名</b>' +
+      '<br><span style="font-size:12px">直近12か月・予定登録の［登録済みの変更・取消］で「当日欠勤」にした日です。同じ日に2案件あっても1日と数えます。名前か数字を押すと、日付と店名が出ます。</span></div>';
+    if (!list.length) { $('rbBody').innerHTML = '<div class="empty">' + (rb.base ? 'この拠点の' : '') + '当日欠勤はまだありません</div>'; $('rbDetail').innerHTML = ''; return; }
+    var head = '<tr><th class="rb-nm">氏名</th>' + (rb.base ? '' : '<th>拠点</th>') + '<th>合計</th>' + months.map(function(ym) {
+      return '<th>' + (Number(ym.slice(5, 7)) === 1 || ym === months[0] ? '<span style="font-size:10px;font-weight:400">' + ym.slice(0, 4) + '</span><br>' : '') + Number(ym.slice(5, 7)) + '月</th>';
+    }).join('') + '</tr>';
+    var body = list.map(function(x) {
+      var r = x.row, id = String(r[1] || '');
+      var sel = rb.absSel === id;
+      var click = ' onclick="App.rbAbsOpen(' + jsStr(id) + ')"';
+      return '<tr><td class="rb-nm"' + click + '>' + esc(r[0]) + '</td>' + (rb.base ? '' : '<td>' + esc(r[2] || '') + '</td>') +
+        '<td class="rb-tot' + (sel ? ' rb-sel' : '') + '">' + esc(r[r.length - 1]) + '</td>' +
+        months.map(function(ym, k) {
+          var v = r[3 + k];
+          return '<td class="rb-c' + (v ? ' rb-absent' : '') + '"' + (v ? click : '') + '>' + esc(v || '') + '</td>';
+        }).join('') + '</tr>';
+    }).join('');
+    $('rbBody').innerHTML = '<div class="rb-scroll"><table class="rb-mx"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
+    rbRenderAbsentDetail();
+  }
+  function rbAbsOpen(id) {
+    var rb = rbState(); rb.absSel = id;
+    rbRenderAbsent();
+    var isPc = document.body && document.body.classList && document.body.classList.contains('pc');
+    var d = $('rbDetail'); if (!isPc && d && d.scrollIntoView) d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function rbAbsClose() { var rb = rbState(); rb.absSel = null; rbRenderAbsent(); }
+  function rbRenderAbsentDetail() {
+    var rb = rbState(), bd = rb.absent, el = $('rbDetail'), split = $('rbSplit');
+    if (split) split.classList.remove('has-detail');
+    if (!el) return;
+    var hit = rbAbsentRows().filter(function(x) { return String(x.row[1] || '') === rb.absSel; })[0];
+    if (!hit || !bd) { el.innerHTML = ''; return; }
+    if (split) split.classList.add('has-detail');
+    var r = hit.row, months = bd.months || [];
+    var blocks = months.map(function(ym, k) {
+      var lines = String(hit.notes[3 + k] || '').split('\n').filter(function(t) { return t.trim(); });
+      if (!lines.length) return '';
+      return '<div class="rb-rep"><div class="hd"><span>' + Number(ym.slice(0, 4)) + '年' + Number(ym.slice(5, 7)) + '月　' + esc(r[3 + k] || lines.length) + '日</span></div>' +
+        lines.map(function(t) { return '<div>✖ ' + esc(t) + '</div>'; }).join('') + '</div>';
+    }).join('');
+    el.innerHTML = '<div style="margin-top:12px;font-weight:700;display:flex;align-items:center;gap:8px"><span style="flex:1">' + esc(r[0]) + '　当日欠勤 ' + esc(r[r.length - 1]) + '日</span>' +
+      '<button type="button" class="btn-ghost" style="width:auto;margin:0;padding:4px 10px" onclick="App.rbAbsClose()" aria-label="閉じる">✕</button></div>' + blocks;
+  }
 
   /** 1マスの見た目（数字/未/予/送迎/⚠） */
   function rbCell(c) {
@@ -7591,6 +7734,7 @@ var App = (function() {
 
   function rbRender() {
     var rb = rbState(), bd = rb.data;
+    if (rb.mode === 'absent') { rbRenderAbsent(); return; }   // 報告の表が遅れて届いても、当日欠勤の画面は上書きしない
     if (!bd) return;
     var tt = bd.totals || {};
     $('rbSummary').innerHTML = '<div class="rb-sum">合計 <b>' + (tt.qty || 0).toLocaleString() + '部</b> ／ 報告 <b>' + (tt.reports || 0) + '件</b>' +
@@ -7710,7 +7854,7 @@ var App = (function() {
   //   拠点＝チップをオン／オフ（複数可・何も選ばなければ全拠点）／アルバイト・社員／検索（氏名・ID・メール）／
   //   専用リンクの状態（配布状況の数字を押す）。サーバには問い合わせない（読み込んだ一覧を絞るだけ）。
   function stf() {
-    if (!state.stf) state.stf = { bases: {}, kind: '', link: '', q: '' };
+    if (!state.stf) state.stf = { bases: {}, kind: '', link: '', q: '', view: 'list' };
     return state.stf;
   }
   /** 専用リンクの状態（アルバイトだけ）: 'used'＝入ったことあり／'unused'＝発行したがまだ入っていない／'none'＝未発行 */
@@ -7742,7 +7886,7 @@ var App = (function() {
   function stSetLink(l) { var f = stf(); f.link = (f.link === l) ? '' : l; if (f.link) f.kind = ''; renderStaffList(); }
   function stOnSearch() { stf().q = String(($('stSearch') && $('stSearch').value) || ''); renderStaffList(); }
   function stClear() {
-    state.stf = { bases: {}, kind: '', link: '', q: '' };
+    state.stf = { bases: {}, kind: '', link: '', q: '', view: stf().view };   // 一覧／名簿の切替はそのまま
     if ($('stSearch')) $('stSearch').value = '';
     renderStaffList();
   }
@@ -7794,12 +7938,15 @@ var App = (function() {
     if ($('stKindPills')) $('stKindPills').innerHTML =
       '<button type="button" class="regpill' + (f.kind === 'part' ? ' on' : '') + '" onclick="App.stSetKind(\'part\')">アルバイト<span class="cnt">' + nPart + '</span></button>' +
       '<button type="button" class="regpill' + (f.kind === 'emp' ? ' on' : '') + '" onclick="App.stSetKind(\'emp\')">社員<span class="cnt">' + (list.length - nPart) + '</span></button>';
+    if ($('stViewList')) $('stViewList').classList.toggle('on', f.view !== 'roster');
+    if ($('stViewRoster')) $('stViewRoster').classList.toggle('on', f.view === 'roster');
     if (!list.length) { $('stRoster').innerHTML = '<div class="empty">まだ登録がありません</div>'; return; }
     var shown = stFilterList(list, f);
     var filtered = anyBase || f.kind || f.link || String(f.q || '').trim();
     var head = '<div class="case-info">' + (filtered ? '表示 ' + shown.length + '名 ／ 在籍 ' + list.length + '名　' +
       '<button type="button" class="reglink" onclick="App.stClear()">条件をクリア</button>' : '在籍 ' + list.length + '名') + '</div>';
     if (!shown.length) { $('stRoster').innerHTML = head + '<div class="empty">条件に合うスタッフがいません</div>'; return; }
+    if (f.view === 'roster') { $('stRoster').innerHTML = head + rosterByBaseHtml(shown); return; }
     $('stRoster').innerHTML = head + rosterRowsHtml(shown);
     if (state.scrollToIssued && state.lastLink) {   // 発行した人の行を画面に出す
       state.scrollToIssued = false;
@@ -7810,6 +7957,60 @@ var App = (function() {
   function renderRoster(list) {
     state.roster = list || [];
     renderStaffList();
+  }
+
+  // ─── 👥 名簿（拠点別）（2026-12-11 社長「確認はアプリがメイン」）＝報告DBの「名簿（拠点別）」タブと同じ区切りと並び ───
+  //   ■管理者 → 拠点ごとのスタッフ → 拠点が未設定のスタッフ（区切りの中は拠点の順→ID の順）。上の絞り込みはこちらにも効く。
+  function stView(v) {
+    var f = stf(); f.view = (v === 'roster') ? 'roster' : 'list';
+    renderStaffList();
+  }
+  /** 名簿で名前を押したら、一覧（権限・リンク）のその人の行へ */
+  function stRosterJump(id) {
+    stf().view = 'list';
+    renderStaffList();
+    try { var row = $('st_' + id); if (row && row.scrollIntoView) row.scrollIntoView({ block: 'center' }); } catch (e) {}
+  }
+  /** 入り方（Google／専用リンクの状態）。シートの「アプリ登録」（E列のメールの有無）より詳しく出す */
+  function stLoginLabel(s) {
+    if (stIsEmployee(s)) return s.email ? '✉ Google' : '<span style="color:var(--c-err)">⚠ メール未登録</span>';
+    var k = stLinkState(s);
+    if (k === 'used') return '🟢 リンク（入った）';
+    if (k === 'unused') return '🟡 リンク（まだ）';
+    if (k === 'none') return '⚪ 未発行';
+    if (k === 'google') return '✉ Google';
+    return s.email ? '✉ Google' : '—';
+  }
+  function rosterByBaseHtml(list) {
+    var order = function(s) { var i = REG_BASES.indexOf(s.homeArea || ''); return i < 0 ? 99 : i; };
+    var byOrderId = function(a, b) {
+      var d = order(a) - order(b); if (d) return d;
+      var x = String(a.staffId || ''), y = String(b.staffId || '');
+      return x < y ? -1 : x > y ? 1 : 0;
+    };
+    var groups = [{ title: '■ 管理者', rows: list.filter(stIsEmployee), showBase: true }]
+      .concat(REG_BASES.map(function(b) {
+        return { title: '■ ' + b + 'のスタッフ', base: b, rows: list.filter(function(s) { return !stIsEmployee(s) && s.homeArea === b; }) };
+      }))
+      .concat([{ title: '■ 拠点が未設定のスタッフ', rows: list.filter(function(s) { return !stIsEmployee(s) && REG_BASES.indexOf(s.homeArea || '') < 0; }), showBase: true }]);
+    var nAdm = groups[0].rows.length;
+    var nWeekly = list.filter(function(s) { return s.weeklyPay; }).length;
+    var nDrive = list.filter(function(s) { return s.canDrive; }).length;
+    var sum = '<div class="rb-sum">管理者 <b>' + nAdm + '名</b>・スタッフ <b>' + (list.length - nAdm) + '名</b> ／ 週払い★ ' + nWeekly + '名 ／ 運転可〇 ' + nDrive + '名' +
+      '<br><span style="font-size:12px">名前を押すと、一覧（権限・リンク）のその人のところへ移ります。週払い・運転可は配布員マスタのN列・O列で直します。</span></div>';
+    var head = '<tr><th class="rb-nm">氏名</th><th>ID</th><th>入り方</th><th>週払い</th><th>運転可</th><th>権限</th></tr>';
+    var body = groups.filter(function(g) { return g.rows.length; }).map(function(g) {
+      var col = g.base ? (BASE_COLORS[g.base] || '') : '';
+      return '<tr class="st-grp"><td colspan="6"' + (col ? ' style="border-left:4px solid ' + col + '"' : '') + '>' + esc(g.title) + '（' + g.rows.length + '名）</td></tr>' +
+        g.rows.slice().sort(byOrderId).map(function(s) {
+          var baseTxt = g.showBase ? '<div style="font-size:10px;color:var(--c-sub);font-weight:400">' + esc(s.homeArea || '拠点未設定') + '</div>' : '';
+          return '<tr><td class="rb-nm" onclick="App.stRosterJump(' + jsStr(s.staffId) + ')">' + esc(s.name) + baseTxt + '</td>' +
+            '<td>' + esc(s.staffId) + '</td><td style="text-align:left">' + stLoginLabel(s) + '</td>' +
+            '<td>' + (s.weeklyPay ? '★' : '') + '</td><td>' + (s.canDrive ? '〇' : '') + '</td>' +
+            '<td style="text-align:left">' + esc(s.perm || '配布員') + '</td></tr>';
+        }).join('');
+    }).join('');
+    return sum + '<div class="rb-scroll"><table class="rb-mx st-roster"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
   }
 
   function rosterRowsHtml(list) {
@@ -9036,6 +9237,7 @@ var App = (function() {
     // ★「シフトの日程」は管理者だけ。管理者でなければ切替そのものを出さず、出勤日の登録に固定する。
     $('saSubBar').style.display = state.isAdmin ? '' : 'none';
     if (!state.isAdmin) saSubTab('days');
+    else if (state.saSub === 'status') loadShiftStatus();   // 開き直したら読み直す（前回の中身は出しっぱなしにしない）
     if (state.saForm) { renderSaCal(); }   // 既に選択済みなら再描画
   }
 
@@ -9213,14 +9415,110 @@ var App = (function() {
 
   /** シフト管理のサブタブ（出勤日の登録 ｜ シフトの日程） */
   function saSubTab(which) {
-    if (which === 'plan' && !state.isAdmin) return;   // ★管理者以外にはシフトの日程を出さない
-    var plan = (which === 'plan');
-    $('saDaysPane').style.display = plan ? 'none' : '';
-    $('saPlanPane').style.display = plan ? '' : 'none';
-    $('saSubDays').classList.toggle('on', !plan);
-    $('saSubPlan').classList.toggle('on', plan);
-    state.saSub = plan ? 'plan' : 'days';
-    if (plan && !state.spForm) loadShiftPlan();
+    if ((which === 'plan' || which === 'status') && !state.isAdmin) return;   // ★管理者以外にはシフトの日程・提出状況を出さない
+    var w = (which === 'plan' || which === 'status') ? which : 'days';
+    $('saDaysPane').style.display = w === 'days' ? '' : 'none';
+    $('saPlanPane').style.display = w === 'plan' ? '' : 'none';
+    $('saStatusPane').style.display = w === 'status' ? '' : 'none';
+    $('saSubDays').classList.toggle('on', w === 'days');
+    $('saSubPlan').classList.toggle('on', w === 'plan');
+    $('saSubStatus').classList.toggle('on', w === 'status');
+    state.saSub = w;
+    if (w === 'plan' && !state.spForm) loadShiftPlan();
+    if (w === 'status') loadShiftStatus();   // 開くたびに読み直す（提出はいつでも増える）
+  }
+
+  // ─── シフト提出状況（管理者・2026-12-11 社長「確認はアプリがメイン」） ───
+  //   中身はサーバの shiftStatusData（シートの「シフト提出状況」タブと同じ）。画面は拠点で絞って並べるだけ。
+  function ssState() {
+    if (!state.ss) {
+      var home = state.staff && REG_BASES.indexOf(state.staff.homeArea) >= 0 ? state.staff.homeArea : '';
+      state.ss = { base: home, data: null, seq: 0 };
+    }
+    return state.ss;
+  }
+  function loadShiftStatus() {
+    if (!state.isAdmin) return;
+    var ss = ssState(), seq = ++ss.seq;
+    ss.data = null;
+    $('ssSummary').innerHTML = '';
+    $('ssBody').innerHTML = '<div class="empty"><span class="spin" style="border-color:var(--c-primary);border-top-color:transparent"></span> 読み込み中…</div>';
+    api({ action: 'shiftStatusBoard' }).then(function(res) {
+      if (seq !== ss.seq) return;
+      if (!res || !res.ok) { $('ssBody').innerHTML = errHtml(res || {}, '読み込めませんでした'); return; }
+      ss.data = res.board;
+      renderShiftStatus();
+    }).catch(function(e) {
+      if (seq !== ss.seq) return;
+      $('ssBody').innerHTML = '<div class="msg msg-err">接続できません: ' + esc(e.message) + '</div>';
+    });
+  }
+  function ssBase(b) { ssState().base = b; renderShiftStatus(); }
+  /** 状態の文字 → マスの色（表の色分けは報告管理と同じ） */
+  function ssCls(v) {
+    var t = String(v == null ? '' : v);
+    if (t.indexOf('🔴') === 0) return 'rb-miss';
+    if (t.indexOf('⚠️') === 0 || t.indexOf('⏰') === 0 || t.indexOf('未提出') === 0) return 'rb-warn';
+    if (t.indexOf('✅') === 0) return 'rb-ok';
+    if (t === '受付前') return 'rb-plan';
+    return '';
+  }
+  function renderShiftStatus() {
+    var ss = ssState(), bd = ss.data;
+    if (!bd) return;
+    var headers = bd.headers || [], rows = bd.rows || [];
+    var rowBase = function(r) { return String(r[0] == null ? '' : r[0]).replace(/\s*⚠️$/, ''); };
+    // 拠点のボタン（人数つき）。表にいる拠点だけ
+    var counts = {};
+    rows.forEach(function(r) { var b = rowBase(r); counts[b] = (counts[b] || 0) + 1; });
+    if (ss.base && !counts[ss.base]) ss.base = '';
+    var pills = [['', '全拠点', rows.length]].concat(REG_BASES.filter(function(b) { return counts[b]; }).map(function(b) { return [b, b, counts[b]]; }));
+    $('ssBases').innerHTML = pills.map(function(p) {
+      var on = ss.base === p[0];
+      return '<button type="button" class="rb-pill' + (on ? ' on' : '') + '"' + (on ? ' style="background:' + (BASE_COLORS[p[0]] || 'var(--c-primary)') + '"' : '') +
+             ' onclick="App.ssBase(' + jsStr(p[0]) + ')">' + esc(p[1]) + ' ' + p[2] + '</button>';
+    }).join('');
+    $('ssTitle').innerHTML = '<b>' + esc(bd.announce) + 'のアナウンス</b>' + (bd.monthText ? '＝<b>' + esc(bd.monthText) + 'ぶん</b>' : '') +
+      'のシフトを、誰が出したか・まだかの一覧です（配布員だけ・管理者は含みません）。<br><span style="font-size:12px">' + esc(bd.nowStr) + ' 時点</span>';
+    var shown = ss.base ? rows.filter(function(r) { return rowBase(r) === ss.base; }) : rows;
+    // 数え方はシートの「提出状況」の行と同じ（状態の列＝5列目）
+    var n = { done: 0, notYet: 0, overdue: 0, noBase: 0, before: 0 };
+    shown.forEach(function(r) {
+      var t = String(r[4] || '');
+      if (t.indexOf('🔴 拠点未設定') === 0) n.noBase++;
+      else if (t.indexOf('🔴') === 0) { n.overdue++; n.notYet++; }
+      else if (t.indexOf('⚠️') === 0) n.notYet++;
+      else if (t === '受付前') n.before++;
+      else if (t.indexOf('✅') === 0) n.done++;
+    });
+    var days = 0, iDays = headers.indexOf('勤務期間の出勤日数');
+    if (iDays >= 0) shown.forEach(function(r) { days += Number(r[iDays]) || 0; });
+    $('ssSummary').innerHTML = '<div class="rb-sum">配布員 <b>' + shown.length + '名</b> ／ ✅ 提出済み <b>' + n.done + '名</b> ／ 未提出 <b>' + n.notYet + '名</b>' +
+      (n.overdue ? '（<span style="color:#c5221f;font-weight:700">うち🔴締切超過 ' + n.overdue + '名</span>）' : '') +
+      (n.before ? ' ／ 受付前 ' + n.before + '名' : '') +
+      (n.noBase ? ' ／ <span style="color:#c5221f;font-weight:700">🔴拠点未設定 ' + n.noBase + '名</span>' : '') +
+      '<br>出勤の延べ日数 <b>' + days + '日</b>（勤務期間ぜんぶ）</div>';
+    if (!shown.length) { $('ssBody').innerHTML = '<div class="empty">この拠点の配布員はいません</div>'; return; }
+    // 列: 拠点(全拠点のときだけ)・氏名・状態・枠ごとの提出と日数・勤務期間の出勤日数・週上限・勤務期間・提出期日（ID と方式は省く）
+    var skip = { 'ID': true, '方式': true };
+    if (ss.base) skip['拠点'] = true;
+    var iName = headers.indexOf('氏名');
+    var cols = iName >= 0 ? [iName] : [];   // 氏名を左端に（横に動かしても名前が残る）
+    headers.forEach(function(h, i) { if (!skip[h] && i !== iName) cols.push(i); });
+    var head = '<tr>' + cols.map(function(i) {
+      return '<th' + (i === iName ? ' class="rb-nm"' : '') + '>' + esc(headers[i]) + '</th>';
+    }).join('') + '</tr>';
+    var body = shown.map(function(r) {
+      return '<tr>' + cols.map(function(i) {
+        var v = r[i] == null ? '' : r[i];
+        if (i === iName) return '<td class="rb-nm" style="cursor:default;color:inherit">' + esc(v) + '</td>';
+        var cls = ssCls(v);
+        if (headers[i] === '週上限' && String(v).indexOf('⚠️') === 0) cls = 'rb-warn';
+        return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(v) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    $('ssBody').innerHTML = '<div class="rb-scroll"><table class="rb-mx"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
+      '<div class="footer-note">要対応（🔴・⚠️）が拠点ごとに上に並びます。週上限の ⚠️ は、その週の出勤が多すぎる人です。</div>';
   }
 
   /** 「2026-09」→「2026年9月にお願いする分（10月分）」（「アナウンス月」という言葉は画面に出さない） */
@@ -9867,6 +10165,7 @@ var App = (function() {
     openMyCal: openMyCal, closeMyCal: closeMyCal, saveMyCalEmail: saveMyCalEmail,
     spTplTab: spTplTab, spTplRender: spTplRender, spTplCopy: spTplCopy,
     stToggleBase: stToggleBase, stAllBases: stAllBases, stSetKind: stSetKind, stSetLink: stSetLink, stOnSearch: stOnSearch, stClear: stClear,
+    stView: stView, stRosterJump: stRosterJump,
     issueStaffLink: issueStaffLink, revokeStaffLink: revokeStaffLink, addLinkStaff: addLinkStaff, copyStaffLink: copyStaffLink, closeIssuedLink: closeIssuedLink,
     submitRegister: submitRegister,
     gotoBanTab: gotoBanTab, loadBanAdmin: loadBanAdmin, toggleAvoid: toggleAvoid, toggleMislisted: toggleMislisted, onLinkStaffPerm: onLinkStaffPerm,
@@ -9899,7 +10198,7 @@ var App = (function() {
     regEditFromSheet: regEditFromSheet, regDeleteFromSheet: regDeleteFromSheet,
     regToggle: regToggle, regSetRole: regSetRole, regRemove: regRemove, regToggleShiftAll: regToggleShiftAll,
     loadStaff: loadStaff,
-    loadReportBoard: loadReportBoard, rbBase: rbBase, rbMonth: rbMonth, rbMode: rbMode,
+    loadReportBoard: loadReportBoard, rbBase: rbBase, rbMonth: rbMonth, rbMode: rbMode, rbAbsOpen: rbAbsOpen, rbAbsClose: rbAbsClose,
     rbOpenCell: rbOpenCell, rbOpenStaff: rbOpenStaff, rbToggleStaff: rbToggleStaff, rbCloseDetail: rbCloseDetail,
     openShiftForm: openShiftForm, closeShiftForm: closeShiftForm, toggleShiftDay: toggleShiftDay,
     submitShiftCycle: submitShiftCycle, pickMyColor: pickMyColor, toggleColorPalette: toggleColorPalette,
@@ -9907,7 +10206,7 @@ var App = (function() {
     dockGo: dockGo,         // ★#3 下の固定バーの「足りないもの」を押したとき（2026-11-08）
     saMonth: saMonth, toggleSaDay: toggleSaDay, saSave: saSave,
     // シフトの日程（管理者）
-    saSubTab: saSubTab, loadShiftPlan: loadShiftPlan, spSetBase: spSetBase, spMonth: spMonth,
+    saSubTab: saSubTab, loadShiftPlan: loadShiftPlan, spSetBase: spSetBase, spMonth: spMonth, loadShiftStatus: loadShiftStatus, ssBase: ssBase,
     spFillFromAuto: spFillFromAuto, spAddSlot: spAddSlot, spRemoveSlot: spRemoveSlot,
     spSave: spSave, spResetToAuto: spResetToAuto
   };

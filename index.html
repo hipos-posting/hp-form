@@ -5519,7 +5519,8 @@ var App = (function() {
     return '<button type="button" class="rolebtn cityrow-del" title="この市区町村を消す" onclick="App.cityRowDel(\'' + sc + '\', this)">✖</button>';
   }
   function cityRowInnerHtml(sc, v, i, withDel) {
-    return '<input type="text" class="cityrow-in" autocomplete="off" placeholder="' + (i ? '例：向日市' : '例：宇陀市') +
+    // ★薄い文字は「市区町村を入力」（2026-12-11 社長指示。例の市名は出さない）
+    return '<input type="text" class="cityrow-in" autocomplete="off" placeholder="市区町村を入力' +
       '" value="' + esc(v) + '" oninput="App.cityRowInput(\'' + sc + '\')" onchange="App.cityRowChange(\'' + sc + '\')">' +
       (withDel ? cityRowDelHtml(sc) : '');
   }

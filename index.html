@@ -1525,6 +1525,9 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
     <!-- ★専用リンク（Googleを使わずに入る・2026-11-07 社長決定） -->
     <div class="card" id="linkStaffCard">
       <h2>➕ スタッフを追加</h2>
+      <!-- ★スタッフの追加は北山さんだけ（2026-12-15 社長指示）。ほかの管理者には案内だけ出す（サーバでも止める） -->
+      <div id="lsLocked" class="case-info hidden"></div>
+      <div id="lsFormWrap">
       <div class="case-info">新しいスタッフはここで登録します。<br>
         ・<b>アルバイト（配布員）</b>：追加すると<b>専用リンク</b>が出るので、LINE WORKS で本人に送ってください。本人はそれを押すだけで入れます（Googleは使いません）。<br>
         ・<b>社員（管理者）</b>：その人の<b>Googleアカウントのメール</b>を入れて追加します。本人はGoogleでログインします。<br>
@@ -1548,6 +1551,7 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
         </div>
       </div>
       <div id="lsResult" style="margin-top:10px"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -2785,6 +2789,9 @@ var App = (function() {
     // canReport: サーバが返さない旧デプロイでは undefined → 従来どおり全員報告可(true)に倒す
     state.canReport = (res.canReport === undefined) ? true : !!res.canReport;
     state.canOvertime = !!res.canOvertime;   // ⏰残業タブの出し分け（__設定__ OVERTIME_ADMINS）
+    state.canAddStaff = !!res.canAddStaff;   // ★［スタッフを追加］は北山さんだけ（2026-12-15）
+    state.staffAddWho = String(res.staffAddWho || '');
+    applyStaffAddPerm();
     // ★開発者（遠山さん）だけ: 右上のアイコンで権限を切り替えられる（2026-12-09）。サーバが developer を返した人だけ
     state.developer = !!res.developer;
     state.realRole = state.developer ? String(res.realRole || '') : '';
@@ -8232,8 +8239,20 @@ var App = (function() {
     $('lsEmailWrap').classList.toggle('hidden', !emp);
     $('lsSubmit').textContent = emp ? '追加する（Googleでログイン）' : '追加して専用リンクを発行';
   }
+  /** ★［スタッフを追加］の出し分け（2026-12-15 社長指示「北山さんのみ」）。追加できない管理者には案内だけ */
+  function applyStaffAddPerm() {
+    var wrap = $('lsFormWrap'), lock = $('lsLocked');
+    if (!wrap || !lock) return;
+    var who = state.staffAddWho || '決められた管理者';
+    wrap.classList.toggle('hidden', !state.canAddStaff);
+    lock.classList.toggle('hidden', !!state.canAddStaff);
+    lock.innerHTML = 'スタッフの追加は<b>' + esc(who) + 'だけ</b>が行えます。新しいスタッフを登録したいときは、' + esc(who) + 'に頼んでください。<br>' +
+      'すでに登録済みのアルバイトの専用リンクの発行や権限の変更は、下の一覧で今までどおりできます。';
+  }
+
   function addLinkStaff(forceNew, ok) {
     if (state.submitting) return;
+    if (!state.canAddStaff) { applyStaffAddPerm(); return; }
     var name = String($('lsName').value || '').trim();
     var base = String($('lsBase').value || '').trim();
     var perm = String(($('lsPerm') && $('lsPerm').value) || '配布員').trim();

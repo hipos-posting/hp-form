@@ -366,6 +366,7 @@
   .rb-plan { background: #f8f9fa; color: #80868b; }
   .rb-nod { background: #e8f0fe; color: #1967d2; }
   .rb-absent { background: #eceff1; color: #5f6368; font-weight: 700; }   /* 欠＝当日欠勤（2026-11-13） */
+  .rb-wait { background: #fff8e1; color: #8d6e00; font-weight: 700; }   /* 承＝承認待ち・戻＝差し戻し（2026-12-15） */
   .rolebtn.absent.on { background: #c5221f; border-color: #c5221f; color: #fff; }
   .reg-member.is-absent .reg-member-name { color: #c5221f; }
   .reg-member.is-absent .reg-member-name::before { content: '✖ '; }
@@ -391,6 +392,27 @@
   .rb-ovh .tw { margin-top: 4px; }
   .rb-ovh .r { white-space: pre-wrap; word-break: break-word; margin-left: 1em; }
   .rb-ovh .w { margin-left: 1em; color: #c5221f; font-weight: 700; }
+  /* ★配布報告の承認（2026-12-15）: 報告管理の［承認待ち］のカードと、届いたときのポップアップ */
+  .ap-card { background: #fff; border: 1px solid #f6c26b; border-left: 5px solid #f29900; border-radius: 8px; padding: 10px 12px; margin-top: 10px; font-size: 14px; line-height: 1.6; }
+  .ap-card.ret { border-color: #f4b4ae; border-left-color: #d93025; }
+  .ap-card .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .ap-card .sub { color: var(--c-sub); font-size: 13px; }
+  .ap-lines { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 14px; }
+  .ap-lines td { border-bottom: 1px solid #f1f3f4; padding: 3px 4px; }
+  .ap-lines td.q { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ap-lines input { width: 90px; text-align: right; padding: 4px 6px; font-size: 15px; }
+  .ap-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .ap-btns button { flex: 1 1 auto; width: auto; margin: 0; }
+  .ap-box { margin-top: 8px; background: #f8f9fa; border-radius: 6px; padding: 8px; }
+  .ap-box textarea { width: 100%; min-height: 64px; font-size: 15px; }
+  .ap-pop-back { position: fixed; inset: 0; z-index: 88; background: rgba(32,33,36,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .ap-pop-back.hidden { display: none; }
+  .ap-pop { background: #fff; border-radius: 12px; max-width: 420px; width: 100%; padding: 18px 16px 14px; box-shadow: 0 8px 28px rgba(0,0,0,.25); }
+  .ap-pop .t { font-size: 17px; font-weight: 700; color: #b06000; }
+  .ap-pop .b { margin-top: 10px; font-size: 15px; line-height: 1.7; }
+  .ap-pop .more { margin-top: 6px; font-size: 13px; color: var(--c-sub); }
+  .ap-pop .uc-btns { margin-top: 14px; }
+  .rb-modes .ap-n { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: #f29900; color: #fff; font-size: 11px; line-height: 18px; }
   /* ★理由を書く画面（2026-12-10）。全面を覆う・閉じるボタンなし（入力画面に戻れない）。
      z-index は確認の窓・期限切れのバー（90）より下、カレンダー（80）より上 */
   .ovh { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 85; background: #fff; overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -504,6 +526,11 @@
   .st-REJECTED { background: var(--c-err-bg); color: var(--c-err); }
   .st-NODIST { background: #eef3fd; color: #1a5fb4; }
   .st-AMEND { background: var(--c-warn-bg); color: var(--c-warn); }
+  /* ★配布報告の承認制（2026-12-15）: 承認待ち＝橙・差し戻し＝赤 */
+  .st-AWAITING { background: #fff4e5; color: #b06000; }
+  .st-RETURNED { background: var(--c-err-bg); color: var(--c-err); }
+  .rep.awaiting { border-color: #f29900; border-left-width: 5px; }
+  .rep.returned { border-color: #d93025; border-left-width: 5px; }
   .rep .actions { margin-top: 10px; display: none; }
   .rep.open .actions { display: block; }
   .rep .actions button { margin-top: 6px; }
@@ -993,7 +1020,7 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
     <div class="msg msg-warn"><b>まだ報告は完了していません。</b><br><span id="ovhIntro"></span>下の町は、配った部数がその町の世帯数を上回っています。<br>町ごとに理由を書いて送信すると、報告が完了します。</div>
     <div id="ovhHead" class="ovh-hd"></div>
     <div id="ovhList"></div>
-    <div class="case-info">※部数を打ち間違えた場合は、理由に「入力ミス」と書いて送信し、そのあと「履歴」タブ →「✏️ 数字を修正」から申請してください。</div>
+    <div class="case-info">※部数を打ち間違えた場合は、理由に「入力ミス」と書いて送信し、そのあと「履歴」タブ →「✏️ 直す」から直してください（承認される前なら何回でも直せます）。</div>
     <div id="ovhMsg"></div>
     <button type="button" id="ovhSend" class="btn-primary" onclick="App.ovhSubmit()">理由を送信して報告を完了する</button>
   </div>
@@ -1136,12 +1163,12 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
         <div id="noDistResult"></div>
       </div>
 
-      <!-- ★修正申請中の案内（履歴から「✏️ 数字を修正」を押したときだけ表示） -->
+      <!-- ★承認待ち・差し戻しの報告を直している間だけ表示（履歴の「✏️ 直す」・2026-12-15 承認制） -->
       <div class="card hidden" id="amendCard" style="border-color:#1a73e8">
-        <h2>✏️ 修正の申請</h2>
-        <div class="case-info">数字を直して「修正内容を申請する」を押してください。<b>管理者が承認すると反映されます</b>（承認までは、いまの報告内容がそのまま残ります）。<br>GPS画像は<b>前回の報告のものがそのまま引き継がれます</b>。</div>
-        <label style="margin-top:10px">修正の理由（任意）</label>
-        <input type="text" id="amendReason" placeholder="例：3丁目を200部と打ち間違えたため" autocomplete="off">
+        <h2>✏️ 報告を直しています</h2>
+        <div id="amendReturn"></div>
+        <div class="case-info">数字を直して「直した内容で送る」を押してください。<b>承認されるまでは何回でも直せます</b>（送ると、前の内容と入れ替わります）。<br>GPS画像は<b>前の報告のものがそのまま引き継がれます</b>。足りないときだけ「④ GPS軌跡画像」から追加してください。</div>
+        <button type="button" class="btn-ghost" onclick="App.cancelEdit()" style="margin-top:8px">直すのをやめる</button>
       </div>
 
       <!-- 配布日は選んだ割当日を自動送信（画面には出さない・hidden） -->
@@ -1195,7 +1222,7 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
         <input type="file" id="gpsFiles" class="gps-input" accept="image/*" multiple onchange="App.onGpsSelect(this)">
         <label for="gpsFiles" class="gps-pick" id="gpsPick">📷 GPSの写真を選ぶ</label>
         <div id="gpsList" style="margin-top:8px"></div>
-        <div class="case-info" id="gpsHint">GPSアプリの軌跡スクリーンショットを<b>4枚以上</b>添付してください。足りないと送信できません。<br>※「✏️数字を修正」で送り直すときは、<b>前回の画像がそのまま引き継がれます</b>（追加もできます）。</div>
+        <div class="case-info" id="gpsHint">GPSアプリの軌跡スクリーンショットを<b>4枚以上</b>添付してください。足りないと送信できません。<br>※「✏️ 直す」で送り直すときは、<b>前の報告の画像がそのまま引き継がれます</b>（追加もできます）。</div>
         <div id="gpsProgress"></div>
       </div>
 
@@ -1504,8 +1531,8 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
 
     <!-- ★承認待ちの修正報告（配布報告の数字の直し・2026-08-24 社長指示） -->
     <div class="card" id="pendingAmendCard" style="border-color:#1a73e8">
-      <h2>✏️ 承認待ちの修正報告</h2>
-      <div class="case-info">スタッフが「報告した数字を直したい」と申請した内容です。<b>承認すると初めて集計に反映</b>されます（承認するまで、いまの報告内容がそのまま残ります）。<br>却下すると何も変わりません。</div>
+      <h2>✏️ 前に出された修正の申請</h2>
+      <div class="case-info">「修正の申請」は 2026年12月15日で終わりました（配布報告はすべて［📊 報告管理］→［承認待ち］で承認します）。ここには、それより前に出された申請だけが出ます。<br><b>承認すると集計に反映</b>され、却下すると何も変わりません。</div>
       <div id="pendingAmendResult"></div>
       <div id="pendingAmendList"><div class="empty">読み込み中…</div></div>
       <button type="button" class="btn-ghost" onclick="App.loadPendingAmends()" style="margin-top:10px">↻ 更新</button>
@@ -1589,6 +1616,8 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
         <button type="button" onclick="App.rbMonth(1)" aria-label="次の月">›</button>
       </div>
       <div class="rb-modes">
+        <!-- ★配布報告の承認（2026-12-15）: 承認待ち・差し戻しの報告。承認する人は［承認する］［直して承認］［差し戻す］ができる -->
+        <button type="button" class="subtab" id="rbModeApproval" onclick="App.rbMode('approval')">承認待ち<span class="ap-n hidden" id="rbApN"></span></button>
         <button type="button" class="subtab on" id="rbModeMatrix" onclick="App.rbMode('matrix')">日×スタッフの表</button>
         <button type="button" class="subtab" id="rbModeStaff" onclick="App.rbMode('staff')">スタッフ別</button>
         <button type="button" class="subtab" id="rbModeAbsent" onclick="App.rbMode('absent')">当日欠勤</button>
@@ -1827,6 +1856,18 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
 <!-- 下部固定ナビ -->
 <!-- 「元に戻す」トースト（承認・却下の直後だけ・一定時間で自動的に消える） -->
 <!-- ★#13（2026-11-08）: 確認の窓。uiConfirm() が文とボタンの名前を入れて出す -->
+<!-- ★配布報告が届いたお知らせ（承認する人だけ・1報告につき1回・2026-12-15） -->
+<div id="apPop" class="ap-pop-back hidden" role="dialog" aria-modal="true" aria-labelledby="apPopTitle">
+  <div class="ap-pop">
+    <div class="t" id="apPopTitle">📥 配布報告が届いています</div>
+    <div class="b" id="apPopBody"></div>
+    <div class="more" id="apPopMore"></div>
+    <div class="uc-btns">
+      <button type="button" class="uc-cancel" onclick="App.apPopLater()">あとで</button>
+      <button type="button" class="uc-ok" onclick="App.apPopOpen()">中身を見る</button>
+    </div>
+  </div>
+</div>
 <div id="uiConfirm" class="uc-back hidden" role="dialog" aria-modal="true" aria-labelledby="ucMsg">
   <div class="uc-box">
     <div class="uc-msg" id="ucMsg"></div>
@@ -2016,6 +2057,8 @@ var App = (function() {
     shiftStatusBoard: true,         // handleShiftStatusBoard: 名簿・シフト・シフト提出・シフト日程を読むだけ（シフト提出状況・2026-12-11）
     absenceBoard: true,             // handleAbsenceBoard: 配布割当・案件台帳・名簿を読むだけ（当日欠勤の回数・2026-12-11）
     reportBoard: true,              // handleReportBoard: 報告・割当・GPS索引・名簿を読むだけ（ReportBoard.load・書き込みなし）
+    approvalList: true,             // handleApprovalList: 承認待ち・差し戻しの報告・明細・GPS索引・名簿を読むだけ（2026-12-15）
+    approvalPing: true,             // handleApprovalPing: 承認待ちの報告と名簿を読むだけ（届いたお知らせ・1分ごと・2026-12-15）
     listOtherEvents: true,          // handleListOtherEvents: 拠点カレンダーの予定を読むだけ（失敗は Logger.log のみ）
     overtimeBoard: true,            // handleOvertimeBoard: 残業シート・名簿を読むだけ
     overtimeDays: true,             // handleOvertimeDays: 割当・シフト・報告・残業を読むだけ
@@ -2789,6 +2832,7 @@ var App = (function() {
     // canReport: サーバが返さない旧デプロイでは undefined → 従来どおり全員報告可(true)に倒す
     state.canReport = (res.canReport === undefined) ? true : !!res.canReport;
     state.canOvertime = !!res.canOvertime;   // ⏰残業タブの出し分け（__設定__ OVERTIME_ADMINS）
+    state.canApproveReports = !!res.canApproveReports;   // ★配布報告を承認できる人（2026-12-15・残業と同じ人）
     state.canAddStaff = !!res.canAddStaff;   // ★［スタッフを追加］は北山さんだけ（2026-12-15）
     state.staffAddWho = String(res.staffAddWho || '');
     applyStaffAddPerm();
@@ -2857,6 +2901,8 @@ var App = (function() {
     applyLayout();   // ★PC表示（管理者が PC で開いたときだけ）
     // ★世帯数を超えた町の理由がまだの報告（2026-12-10）。開き直しても、理由を送るまで最初にこの画面を出す
     (res.pendingOverHh || []).forEach(function(e) { openOverHh(e, { intro: '報告は受け付けています。' }); });
+    // ★配布報告が届いたお知らせ（承認する人だけ・開いたときと、開いている間は1分ごと・2026-12-15）
+    if (state.canApproveReports) apPingStart(); else apPingStop();
     return true;
   }
 
@@ -2902,7 +2948,7 @@ var App = (function() {
     $('gpsHeading').textContent = '④ GPS軌跡画像（必須・' + state.gpsMin + '枚以上／最大' + state.gpsMax + '枚）';
     var gh = $('gpsHint');
     if (gh) gh.innerHTML = 'GPSアプリの軌跡スクリーンショットを<b>' + state.gpsMin + '枚以上</b>添付してください。' +
-      '足りないと送信できません。<br>※「✏️数字を修正」で送り直すときは、<b>前回の画像がそのまま引き継がれます</b>（追加もできます）。';
+      '足りないと送信できません。<br>※「✏️ 直す」で送り直すときは、<b>前の報告の画像がそのまま引き継がれます</b>（追加もできます）。';
     renderReportCases();
   }
 
@@ -3662,12 +3708,26 @@ var App = (function() {
     state.townRowsKey = '';       // ★空にしておく＝このあと案件切替の確認が二重に出ない
     state.townRowsCase = null;
     $('townRows').innerHTML = '';
-    if ($('amendReason')) $('amendReason').value = '';
+    if ($('amendReturn')) $('amendReturn').innerHTML = '';   // 差し戻しの理由（直している間だけ出す）
     state.gpsFiles = [];
     state.gpsPrepMsg = '';   // ★読み込めなかった写真の知らせも捨てる（別の報告に出さない・2026-12-10 総点検）
     if ($('gpsFiles')) $('gpsFiles').value = '';
     resetWorkFields();
     renderGpsList();
+  }
+
+  /** ［直すのをやめる］（2026-12-15）。前の報告はそのまま（承認待ちのまま）。入力欄を白紙に戻して履歴へ */
+  function cancelEdit(ok) {
+    if (gpsBusyBlock()) return;
+    if (!state.correctingCase) return;
+    if (ok !== true) {
+      return uiConfirm('直すのをやめますか？\n（直した数字は送られません。前の報告はそのまま残ります）',
+        { ok: '直すのをやめる', cancel: '直すのを続ける' }, function() { cancelEdit(true); });
+    }
+    exitAmendMode();
+    renderReportCases();
+    $('resultArea').innerHTML = '';
+    switchTab('history');
   }
 
   /**
@@ -3688,13 +3748,13 @@ var App = (function() {
   function pickCase(caseNo, day, ok) {
     if (gpsBusyBlock()) return;
     ok = ok || {};
-    // ★修正の申請中に別の案件をタップしたら、まず「修正をやめるか」を確かめる。
+    // ★報告を直している途中で別の案件をタップしたら、まず「直すのをやめるか」を確かめる。
     //   黙って抜けると直した数字が残り、承認を通さない報告として送れてしまう。
     if (state.correctingCase) {
       var typed = readLinesRaw().some(function(l) { return String(l.qty || '') !== ''; });
       if (typed && !ok.amend) {
-        return uiConfirm('修正の申請をやめて、別の案件の報告に移りますか？\n（直した数字は送られません）',
-          { ok: '修正をやめて移る', cancel: '修正を続ける' }, function() { ok.amend = true; pickCase(caseNo, day, ok); });
+        return uiConfirm('報告を直すのをやめて、別の案件の報告に移りますか？\n（直した数字は送られません）',
+          { ok: '直すのをやめて移る', cancel: '直すのを続ける' }, function() { ok.amend = true; pickCase(caseNo, day, ok); });
       }
       exitAmendMode();
     }
@@ -3823,9 +3883,9 @@ var App = (function() {
     if (!correcting) { $('distStart').value = day; $('distEnd').value = day; }   // 修正中はprefillが入れた元の配布日を保持
     var roleTxt = (c.role === '送迎') ? '送迎' : (c.role === '現場指導') ? '現場指導' : '配布';
     if (correcting) {
-      $('caseInfo').innerHTML = '<b>✏️ 修正の申請</b>：' + esc(c.storeClean || c.caseNo) +
+      $('caseInfo').innerHTML = '<b>✏️ 報告を直しています</b>：' + esc(c.storeClean || c.caseNo) +
         '（' + esc(c.distStart) + (c.distEnd && c.distEnd !== c.distStart ? '〜' + esc(c.distEnd) : '') +
-        ' の配布）の数字を直しています。直したら「修正内容を申請する」を押してください。';
+        ' の配布）の数字を直しています。直したら「直した内容で送る」を押してください（承認されるまでは何回でも直せます）。';
       noDist.classList.add('hidden');
     } else {
       var when = c.status === 'today' ? '今日（' + esc(day) + '）' : esc(day) + ' の配布（報告忘れ）';
@@ -3833,7 +3893,7 @@ var App = (function() {
         '店舗: <b>' + esc(c.storeClean) + '</b> ／ エリア: <b>' + esc(c.areaDisplay) + '</b>' +
         '<br>報告する日: <b>' + when + '</b> ／ 役割: <b>' + roleTxt + '</b>' +
         (c.done ? '<br><span style="color:var(--c-ok)">✓ この日は報告済みです。</span>' +
-                  '<br><span style="color:var(--c-sub)">数字を直すときは「履歴」タブ →「✏️ 数字を修正」から申請してください' +
+                  '<br><span style="color:var(--c-sub)">数字を直すときは「履歴」タブ →「✏️ 直す」から直してください（承認される前だけ）' +
                   '（ここから送り直すと部数が二重になるため、送信できないようにしています）。</span>' : '') +
         (c.material ? '<br>配布物: ' + esc(c.material) : '');
       // 送迎・現場指導＝配布エリアもGPSも不要。役割の案内カードだけ出す。
@@ -4231,7 +4291,7 @@ var App = (function() {
     if (!c || (!state.correctingCase && c.done) || isNoDistRole(c) || lockedRowCount() === 0) return null;
     var carried = gpsCarryCount();
     var have = state.gpsFiles.length + carried;
-    var gpsOk = carried > 0 || have >= state.gpsMin;
+    var gpsOk = have >= state.gpsMin;   // ★引き継ぐ枚数＋選んだ枚数（2026-12-15 承認制・submit と同じ）
     var dm = distMinValue();
     return { total: autoSum(), distMin: dm, distOk: dm != null, gps: have, gpsMin: state.gpsMin, gpsOk: gpsOk, carried: carried };
   }
@@ -4243,8 +4303,8 @@ var App = (function() {
     var dist = st.distOk
       ? '<span class="rd-it okk">配布時間 ' + Math.floor(st.distMin / 60) + ':' + ('0' + (st.distMin % 60)).slice(-2) + ' ✓</span>'
       : '<span class="rd-it ng" onclick="App.dockGo(\'dist\')">配布時間が未入力</span>';
-    var gps = st.carried > 0
-      ? '<span class="rd-it okk">📷 前回の写真を引き継ぎ ✓</span>'
+    var gps = (st.carried > 0 && st.gpsOk)
+      ? '<span class="rd-it okk">📷 前の写真' + st.carried + '枚' + (st.gps > st.carried ? '＋' + (st.gps - st.carried) + '枚' : '') + ' ✓</span>'
       : (st.gpsOk ? '<span class="rd-it okk">📷 ' + st.gps + '枚 ✓</span>'
                   : '<span class="rd-it ng" onclick="App.dockGo(\'gps\')">📷 写真 あと' + (st.gpsMin - st.gps) + '枚</span>');
     el.innerHTML = '<span class="rd-tot">合計 ' + Number(st.total || 0).toLocaleString('en-US') + '部</span>' + dist + gps +
@@ -4279,14 +4339,16 @@ var App = (function() {
     //   ここを通すと部数が二重に積まれ、合計が合うので誰も気づけない。
     if (!state.correctingCase && c.done) {
       alert('この案件のこの日は、すでに報告が送信されています。\n\n' +
-            '数字を直したいときは「履歴」タブ →「✏️ 数字を修正」から申請してください。\n' +
+            '数字を直したいときは「履歴」タブ →「✏️ 直す」から直してください（承認される前なら何回でも直せます）。\n' +
+            '承認されたあとに直したいときは、承認する人に連絡してください。\n' +
             '（ここから送り直すと部数が二重になってしまいます）');
       return;
     }
     // ★送迎・現場指導の日は、部数もGPSも無しで報告を完了する（2026-08-24 社長指示）
-    if (isNoDistRole(c)) { submitNoDist(c); return; }
-    // ★履歴からの修正は「申請」＝ここでは数字を動かさない。管理者が承認して初めて反映される。
-    if (state.correctingCase) { submitAmend(c); return; }
+    if (!state.correctingCase && isNoDistRole(c)) { submitNoDist(c); return; }
+    // ★★承認待ち・差し戻しの報告を直すとき（2026-12-15 承認制）も、ここから下は通常の送信と同じ確かめ方。
+    //   送り先だけ editPendingReport（前の報告と入れ替える）になる。
+    var editing = !!state.correctingCase;
     var again = function(k) { return function() { ok[k] = true; submit(null, ok); }; };   // ★#13 答えたらもう一度
     var lines = readLines();
     // ★行は「登録された配布エリア」からしか作られない（手入力は廃止・2026-08-19）。
@@ -4308,13 +4370,13 @@ var App = (function() {
     if (qtyWarn && !ok.qty) return uiConfirm(qtyWarn + '\n\nこの内容で送信しますか？', { ok: 'この内容で送信する', cancel: '直す' }, again('qty'));
     // ★GPS軌跡画像の添付を必須にする（U-2・社長判断 2026-07-28）。
     //   「④ GPS軌跡画像」まで指が届かず未添付のまま送られると、あとから本人に頼み直すことになる。
-    //   ただし「✏️数字を修正」の再送は、前回の報告に付いていた画像をサーバが引き継ぐので免除する。
-    // ★「✏️数字を修正」は押した時点で取消（減算）が確定しているので、
-    //   前回の画像を引き継げるときは枚数で止めない（止めると入れ直せず部数が消える）。
+    // ★承認待ちの報告を直すとき（2026-12-15）は、前の報告の画像をサーバが引き継ぐ。
+    //   引き継ぐ枚数＋新しく選んだ枚数で数える（サーバも同じ数え方＝opts.gpsTotalMin）。
     var gpsCarried = gpsCarryCount();
     var gpsHave = state.gpsFiles.length + gpsCarried;
-    if (gpsCarried === 0 && gpsHave < state.gpsMin) {
-      alert('GPS軌跡画像が' + state.gpsMin + '枚以上必要です（いま ' + gpsHave + '枚）。'+'\n\n' +
+    if (gpsHave < state.gpsMin) {
+      alert('GPS軌跡画像が' + state.gpsMin + '枚以上必要です（いま ' + gpsHave + '枚' +
+            (gpsCarried ? '・前の報告から ' + gpsCarried + '枚を引き継ぎ' : '') + '）。' + '\n\n' +
             '「④ GPS軌跡画像」から、GPSアプリの軌跡スクリーンショットを選んでください。');
       var gp = $('gpsHeading'); if (gp) gp.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
@@ -4348,7 +4410,7 @@ var App = (function() {
     state.retryCount = 0;
 
     var payload = {
-      action: 'submitReport', deviceId: state.deviceId, reportUuid: state.reportUuid,
+      action: editing ? 'editPendingReport' : 'submitReport', deviceId: state.deviceId, reportUuid: state.reportUuid,
       report: {
         caseNo: c.caseNo, distStart: $('distStart').value, distEnd: $('distEnd').value,
         lines: lines, totalReported: autoSum(),
@@ -4361,10 +4423,11 @@ var App = (function() {
         note: ''
       }
     };
-    // 修正の再送＝前回の報告のGPS画像を引き継ぐ（サーバが同じ担当・案件・配布日だけ許可する）
+    // 直す＝前の報告のGPS画像を引き継ぐ（サーバが同じ担当・案件・配布日だけ許可する）
     payload.gpsPlanned = state.gpsFiles.length;   // ★サーバ側でも最低枚数を確かめるため
     var carryFrom = gpsCarryFrom();
     if (carryFrom) payload.carryGpsFrom = carryFrom;
+    if (editing) payload.replaceUuid = c.reportUuid || c.gpsFrom || '';   // ★直す前の報告（これと入れ替わる）
     doSend(payload);
   }
 
@@ -4413,73 +4476,6 @@ var App = (function() {
       setSubmitting(false);
       $('resultArea').innerHTML = '<div class="msg msg-err">接続できません: ' + esc(e.message) +
         '<br>電波の良い場所で、もう一度「報告を送信」を押してください（二重にはなりません）。</div>';
-    });
-  }
-
-  /**
-   * 履歴からの「✏️ 数字を修正」＝修正内容の申請。
-   * ★ここでは元の報告に一切触れない（数字は動かない）。管理者が承認して初めて反映される。
-   */
-  function submitAmend(c, ok) {
-    ok = ok || {};
-    var lines = readLines();
-    if (lines.length === 0) {
-      alert('修正する町×部数がありません。画面を読み込み直してからお試しください。');
-      return;
-    }
-    if (hasEmptyTownWithQty()) {
-      alert('町名が入っていない行に部数があります。\n画面を読み込み直してから、もう一度お試しください。');
-      return;
-    }
-    // ★配布時間を空にしたままの申請は、承認した瞬間に元の配布時間と部数毎時を消してしまう。
-    //   承認は「取消 → 入れ直し」で必須検査を免除しているので、止めるならここ（2026-09-11）。
-    //   ※この機能より前の報告（元から配布時間が無い）は、空のままでも直せる。
-    if (state.correctingHadDistMin && distMinValue() == null) {
-      alert('配布時間が入力されていません。\n\n' +
-            '「配布時間」に、ランキーパーで計測した時間を「時間」と「分」に分けて入れてください。\n' +
-            '※配布時間だけを空にすることはできません。');
-      var dfx = $('workDistH'); if (dfx) dfx.focus();
-      return;
-    }
-    var again = function(k) { return function() { ok[k] = true; submitAmend(c, ok); }; };   // ★#13 答えたらもう一度
-    var distWarn2 = checkDistSanity(distMinValue());
-    if (distWarn2 && !ok.dist) return uiConfirm(distWarn2 + '\n\nこの時間で申請しますか？', { ok: 'この時間で申請する', cancel: '直す' }, again('dist'));
-    var qtyWarn = checkQtySanity(lines);
-    if (qtyWarn && !ok.qty) return uiConfirm(qtyWarn + '\n\nこの内容で申請しますか？', { ok: 'この内容で申請する', cancel: '直す' }, again('qty'));
-    var total = autoSum();
-    if (!ok.fin) {
-      return uiConfirm('この内容で修正を申請します。\n\n合計 ' + total + ' 部\n\n' +
-                 '管理者が承認すると反映されます（承認までは、いまの報告内容がそのまま残ります）。',
-        { ok: '申請する' }, again('fin'));
-    }
-    setSubmitting(true, '申請中…');
-    api({
-      action: 'submitAmendRequest', deviceId: state.deviceId,
-      reportUuid: c.reportUuid || c.gpsFrom || '',
-      lines: lines, totalReported: total,
-      work: { copiesPerHour: numOrNull($('workCph').value),
-              breakH: numOrNull($('workBreakH').value),
-              workH: numOrNull($('workWorkH').value),
-              distMin: distMinValue() },
-      reason: ($('amendReason') || {}).value || ''
-    }).then(function(res) {
-      setSubmitting(false);
-      if (res.ok) {
-        exitAmendMode();              // 修正モードを抜けて入力欄を白紙に戻す（残すと二重送信できてしまう）
-        renderReportCases();          // 通常の報告画面に戻す
-        // ★申請できたお知らせは renderReportCases の**後**に出す。
-        //   先に出すと、戻った先の案件に下書きがあったとき restoreDraft の案内で上書きされて消える。
-        $('resultArea').innerHTML = '<div class="msg msg-ok" style="white-space:pre-wrap">✅ ' + esc(res.message || '修正内容を申請しました') + '</div>';
-        hapticOk();   // ★#16
-        $('resultArea').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      } else {
-        $('resultArea').innerHTML = errHtml(res, '申請できませんでした');
-        $('resultArea').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    }).catch(function(e) {
-      setSubmitting(false);
-      $('resultArea').innerHTML = '<div class="msg msg-err">接続できません: ' + esc(e.message) +
-        '<br>電波の良い場所で、もう一度お試しください。</div>';
     });
   }
 
@@ -4541,26 +4537,26 @@ var App = (function() {
     }
   }
 
-  /** 送信ボタンの文言（修正の申請中だけ変える） */
-  function submitLabel() { return state.correctingCase ? '修正内容を申請する' : '報告を送信'; }
+  /** 送信ボタンの文言（承認待ちの報告を直している間だけ変える） */
+  function submitLabel() { return state.correctingCase ? '直した内容で送る' : '報告を送信'; }
 
   /**
    * ②町×部数 と ④GPS のカードを、その日の役割・モードに応じて出し分ける。
    *  - 送迎／現場指導 … どちらも出さない（配布エリアの入力もGPSも不要・2026-08-24 社長指示）
-   *  - 修正の申請     … 町×部数は出すが、GPSは出さない（前回の報告の画像がそのまま引き継がれるため）
+   *  - 承認待ちを直す … 両方出す（前の報告の画像は引き継ぐ。足りないときに追加できるように GPS も出す・2026-12-15）
    *  - それ以外（配布）… 従来どおり両方出す
    */
   function applyFormMode(c) {
     var correcting = !!state.correctingCase;
-    var noDist = isNoDistRole(c);
+    var noDist = !correcting && isNoDistRole(c);
     var t = $('townCard'), g = $('gpsCard'), a = $('amendCard'), b = $('submitBtn');
     if (t) t.classList.toggle('hidden', noDist);
-    if (g) g.classList.toggle('hidden', noDist || correcting);
+    if (g) g.classList.toggle('hidden', noDist);
     if (a) a.classList.toggle('hidden', !correcting);
     // ★★報告済みの日は送信ボタンごと止める（2026-08-25 最終点検）。
     //   以前は「✓ この日は対応済みです」と文字で出すだけで、そのまま送れてしまい
     //   **部数が二重に積まれた**（数字が合うので誰も気づけない）。
-    //   直したいときは 履歴 →「✏️ 数字を修正」＝承認制の経路へ誘導する。
+    //   直したいときは 履歴 →「✏️ 直す」（承認される前だけ）へ誘導する。
     if (b && !state.submitting) {
       var done = !correcting && !!(c && c.done);
       b.disabled = done;
@@ -4571,6 +4567,28 @@ var App = (function() {
   function showResult(res) {
     var area = $('resultArea');
     var cls, body;
+    if (res.ok && res.awaiting) {
+      // ★承認制（2026-12-15）: 届いただけ＝承認待ち。「反映しました」とは言わない。
+      //   下の数字（本日・今月）は承認された部数だけ（承認待ちは入っていない）。
+      clearDraft();
+      var aw = res.applied || {};
+      var bodyA = '✅ 報告を送りました（承認待ち）' + (res.idempotentReplay ? '（再送 — 二重にはなっていません）' : '') +
+        '\n店舗: ' + (aw.storeClean || '') + ' ／ 期間: ' + (aw.period || '') +
+        '\n合計 ' + (aw.calcTotal != null ? aw.calcTotal : '') + '部' +
+        '\n\n承認する人が確認して［承認］すると受け付けになります。' +
+        '\n承認されるまでは「履歴」→「✏️ 直す」で何回でも直せます。';
+      if (res.gpsCarried > 0) bodyA += '\n📷 前の報告のGPS画像 ' + res.gpsCarried + '枚を引き継ぎました';
+      var htmlA = '<div class="msg msg-ok" style="white-space:pre-wrap">' + esc(bodyA) + '</div>';
+      if (res.mySummary) {
+        htmlA += '<div class="summary">' +
+          '<div class="box"><div class="num">' + res.mySummary.todayQty + '</div><div class="lbl">本日・承認済み（部）</div></div>' +
+          '<div class="box"><div class="num">' + res.mySummary.monthQty + '</div><div class="lbl">今月・承認済み（部）</div></div>' +
+          '<div class="box"><div class="num">' + res.mySummary.monthReports + '</div><div class="lbl">今月の承認済み報告</div></div></div>';
+      }
+      area.innerHTML = htmlA;
+      area.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
     if (res.ok) {
       clearDraft();            // 反映できたので下書きは不要（残すと次回に誤復元する）
       cls = res.mergeNotice ? 'msg-merge' : 'msg-ok';
@@ -4598,8 +4616,10 @@ var App = (function() {
 
   function clearFormAfterSuccess() {
     var done = currentCase();
-    if (done && !state.correctingCase) done.done = true;   // 送信済みの案件に✓（修正は専用objなので触らない）
+    if (done && !state.correctingCase) done.done = true;   // 送信済みの案件に✓（直している報告は専用objなので触らない）
     var wasMissed = !!(done && done.status === 'missed');
+    // ★承認待ちの報告を直して送った（2026-12-15）＝直すモードを抜けて入力欄を白紙に戻す（残すと二重に送れてしまう）
+    if (state.correctingCase) exitAmendMode();
     state.correctingCase = null;                // 修正モード解除
     if (wasMissed) state.reportCase = null;     // 報告忘れを完了＝カードが消え、次の対象（今日 or 次の報告忘れ）へ
     $('noDistCard').classList.add('hidden');
@@ -4686,13 +4706,13 @@ var App = (function() {
     return uniq.length ? '<br>理由：' + esc(uniq.join('／')) : '';
   }
 
-  /** 修正の再送で引き継がれる画像の枚数（0枚なら0）。最低枚数の判定に使う。 */
+  /** 直して送るときに引き継がれる画像の枚数（0枚なら0）。最低枚数の判定に使う。 */
   function gpsCarryCount() {
     var c = state.correctingCase;
     return (c && c.gpsFrom) ? (Number(c.gpsFromCount) || 0) : 0;
   }
 
-  /** 修正の再送で引き継ぐ元報告のUUID（前回の画像が1枚以上あるときだけ）。無ければ '' */
+  /** 直して送るときに引き継ぐ元報告のUUID（前の画像が1枚以上あるときだけ）。無ければ '' */
   function gpsCarryFrom() {
     var c = state.correctingCase;
     return (c && c.gpsFromCount > 0 && c.gpsFrom) ? c.gpsFrom : '';
@@ -4701,10 +4721,14 @@ var App = (function() {
   function renderGpsList() {
     var box = $('gpsList');
     var carry = gpsCarryFrom();
-    // 修正の再送＝前回の画像をそのまま引き継ぐので、選び直しは不要（追加だけできる）
+    // 直して送る＝前の画像をそのまま引き継ぐので、選び直しは不要（足りないときだけ追加する）
+    var carryN = gpsCarryCount();
+    var carryNeed = Math.max(0, state.gpsMin - carryN - state.gpsFiles.length);
     var carried = carry
-      ? '<div class="gpsok">✅ 前回の報告に ' + state.correctingCase.gpsFromCount +
-        '枚 添付済みです（そのまま引き継がれます）<br><span style="font-weight:400">追加したいときだけ下から選んでください。</span></div>'
+      ? '<div class="gpsok">✅ 前の報告に ' + carryN +
+        '枚 添付済みです（そのまま引き継がれます）<br><span style="font-weight:400">' +
+        (carryNeed > 0 ? '<b style="color:var(--c-err)">あと ' + carryNeed + '枚 足してください。</b>' : '追加したいときだけ下から選んでください。') +
+        '</span></div>'
       : '';
     // 未添付＝送信できない状態なので、その場で分かるように出す（U-2）
     var pick = $('gpsPick');
@@ -4752,7 +4776,7 @@ var App = (function() {
              '<span class="gps-no">' + (i + 1) + '</span>' +
              '<button type="button" class="gps-x" aria-label="この写真を外す" onclick="App.removeGpsFile(' + i + ')">×</button></div>';
     }).join('') + '</div>';
-    var need = gpsCarryCount() > 0 ? 0 : (state.gpsMin - state.gpsFiles.length);
+    var need = state.gpsMin - state.gpsFiles.length - gpsCarryCount();   // ★引き継ぐ枚数も数える（2026-12-15）
     return html + '<div class="case-info">選択中: ' + state.gpsFiles.length + '/' + state.gpsMax + '枚' +
       (need > 0 ? '<b style="color:var(--c-err)">（あと ' + need + '枚必要）</b>' : '（枚数OK）') + '</div>';
   }
@@ -4856,7 +4880,8 @@ var App = (function() {
       if (i >= files.length) {
         state.gpsUploading = false;
         up.files = failed.slice();
-        var here = currentCase() === up.caseRef && !state.correctingCase;   // 送った案件をまだ開いているか
+        // 送った案件をまだ開いているか（★直して送ったときは、直している報告を開いたままか＝2026-12-15）
+        var here = currentCase() === up.caseRef && (!state.correctingCase || state.correctingCase === up.caseRef);
         if (failed.length === 0) {
           state.gpsUp = null;
           setSubmitting(false);
@@ -4871,7 +4896,8 @@ var App = (function() {
             return;
           }
           area.innerHTML = area.innerHTML + '<div class="msg msg-ok">📷 GPS画像 ' + up.saved +
-            '枚をGoogleドライブに保存しました。これで報告は完了です。</div>';
+            '枚をGoogleドライブに保存しました。' +
+            (up.res && up.res.awaiting ? 'これで報告は完了です（あとは承認を待つだけです）。' : 'これで報告は完了です。') + '</div>';
           hapticOk();   // ★#16 報告が全部終わった合図
           area.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } else {
@@ -5052,27 +5078,23 @@ var App = (function() {
     });
   }
 
-  function statusLabel(s) {
-    return s === 'APPLIED' ? '反映済' : s === 'REVERSED' ? '取消済' :
-           s === 'REJECTED' ? '未受理' : s === 'NODIST' ? '配布なし' : s;
-  }
-
-  /** 修正申請できない理由を、現場で分かる言葉にする */
-  function amendBlockText(code) {
-    if (code === 'E_AMEND_PENDING') return '';   // 承認待ちのバッジを別に出すのでここでは何も出さない
-    if (code === 'E_SELF_EXPIRED')  return 'この報告は修正の申請期限（7日）を過ぎています。管理者にご依頼ください。';
-    if (code === 'E_SELF_CASE_CLOSED') return 'この案件は受付が終了しています。管理者にご依頼ください。';
-    return 'この報告は修正を申請できません。管理者にご依頼ください。';
+  /** 履歴のバッジの言葉。★承認制（2026-12-15）: 承認待ち・差し戻し・承認済み */
+  function statusLabel(s, r) {
+    return s === 'APPLIED' ? ((r && r.approved) ? '承認済み' : '受付済み') : s === 'REVERSED' ? '取消済' :
+           s === 'REJECTED' ? '未受理' : s === 'NODIST' ? '配布なし' :
+           s === 'AWAITING' ? '承認待ち' : s === 'RETURNED' ? '差し戻し' : s;
   }
 
   /**
-   * GPS画像が足りない報告か（2026-10-30）。配布の報告（受理）だけ。
+   * GPS画像が足りない報告か（2026-10-30）。配布の報告（受理・承認待ち・差し戻し）だけ。
    * 枚数が分からない（古いサーバ・索引を読めない＝null）ときは何も言わない。
    */
   function gpsShortOf(r, min) {
-    if (!r || r.status !== 'APPLIED' || r.gpsCount == null) return false;
+    if (!r || !isDistReport(r) || r.gpsCount == null) return false;
     return (Number(min) || 0) > 0 && Number(r.gpsCount) < Number(min);
   }
+  /** 配布の報告か（部数のある報告＝受理・承認待ち・差し戻し） */
+  function isDistReport(r) { return !!r && (r.status === 'APPLIED' || r.status === 'AWAITING' || r.status === 'RETURNED'); }
 
   function renderReports(reports, gpsMin) {
     state.repGpsCount = {};
@@ -5082,43 +5104,52 @@ var App = (function() {
       // 画像を送っている最中の報告は、足りない扱いにしない（まだ届いている途中）
       var uploadingThis = !!(state.gpsUploading && state.gpsUp && state.gpsUp.uuid === r.reportUuid);
       var short = !uploadingThis && gpsShortOf(r, gpsMin);
-      // ★修正は「申請 → 管理者の承認」制（2026-08-24）。押しても数字は動かない。
+      // ★★承認制（2026-12-15 社長指示）: 承認されるまでは本人が何回でも直せる。承認後は承認する人に連絡（承認の取り消し）。
+      var awaiting = r.status === 'AWAITING', returned = r.status === 'RETURNED';
+      var editBtn = r.canEdit
+        ? '<button type="button" class="btn-primary" onclick="App.correctReport(\'' + esc(r.reportUuid) + '\')">✏️ 直す（承認されるまで何回でも直せます）</button>'
+        : '';
+      var stateMsg = returned
+        ? '<div class="msg msg-err" style="white-space:pre-wrap">↩ <b>差し戻されました。</b>直して送り直してください。' +
+          (r.returnReason ? '\n理由：' + esc(r.returnReason) : '') + '</div>'
+        : awaiting
+        ? '<div class="msg msg-warn">⏳ 承認を待っています。承認されると受け付けになります（まだ集計には入っていません）。' +
+          '<br>数字を直したいときは、下の［✏️ 直す］を押してください。</div>'
+        : (r.status === 'APPLIED'
+            ? '<div class="case-info">' + (r.approved ? '✅ 承認されました。' : '') +
+              '直したいときは、承認する人に連絡してください（承認を取り消して、あなたに戻します）。</div>'
+            : '');
+      // ★前に出していた修正申請（2026-12-15 で終了）の結果だけは出しておく
       var pending = r.amendState === '申請中';
-      var amendBtn = r.canAmend
-        ? '<button type="button" class="btn-ghost" onclick="App.correctReport(\'' + esc(r.reportUuid) + '\')">✏️ 数字を修正（管理者の承認が必要）</button>'
-        : (r.status === 'APPLIED' && !pending
-            ? '<div class="case-info">' + esc(amendBlockText(r.amendBlock)) + '</div>' : '');
       var amendMsg = pending
-        ? '<div class="msg msg-warn">✏️ 修正を申請しました（' + (r.calcTotal || 0) + '部 → ' +
-          (r.amendNewQty == null ? '—' : r.amendNewQty) + '部）。管理者の承認をお待ちください。' +
-          '<br>承認されるまでは、いまの内容（' + (r.calcTotal || 0) + '部）が反映されたままです。</div>'
+        ? '<div class="msg msg-warn">✏️ 前に出した修正の申請（' + (r.calcTotal || 0) + '部 → ' +
+          (r.amendNewQty == null ? '—' : r.amendNewQty) + '部）は、管理者の確認待ちです。</div>'
         : (r.amendState === '却下'
-            ? '<div class="msg msg-warn">✏️ 直前の修正申請は<b>却下</b>されました（報告内容は元のままです）。' +
+            ? '<div class="msg msg-warn">✏️ 前に出した修正の申請は<b>却下</b>されました（報告内容は元のままです）。' +
               (r.amendMemo ? '<br>理由: ' + esc(r.amendMemo) : '') + '</div>'
             : '');
-      var gpsBtn = (r.status === 'APPLIED')
+      var gpsBtn = isDistReport(r)
         ? '<button type="button" class="btn-ghost" onclick="App.addGpsToReport(\'' + esc(r.reportUuid) + '\')">📷 GPS画像を追加</button>'
         : '';
       var period = r.distStart === r.distEnd ? r.distStart : (r.distStart + '〜' + r.distEnd);
-      var badge = pending
-        ? '<span class="st-badge st-AMEND">✏️ 修正の承認待ち</span>'
-        : '<span class="st-badge st-' + esc(r.status) + '">' + statusLabel(r.status) + '</span>';
+      var badge = '<span class="st-badge st-' + esc(r.status) + '">' + statusLabel(r.status, r) + '</span>';
       var qtyTxt = (r.status === 'NODIST') ? '部数の報告なし' : ((r.calcTotal || 0) + '部');
-      var gpsTxt = (r.status === 'APPLIED' && r.gpsCount != null) ? ' ／ 📷 ' + r.gpsCount + '枚' : '';
+      var gpsTxt = (isDistReport(r) && r.gpsCount != null) ? ' ／ 📷 ' + r.gpsCount + '枚' : '';
       var gpsWarn = uploadingThis
         ? '<div class="msg" style="margin-top:6px">📷 GPS画像を保存しています…（報告の画面で続いています）</div>'
         : short
         ? '<div class="msg msg-err" style="margin-top:6px">⚠ GPS画像が足りません（' + r.gpsCount + '枚・' + gpsMin +
           '枚必要）。下の「📷 GPS画像を追加」から足してください。</div>'
         : '';
-      return '<div class="rep' + (short ? ' open' : '') + (pending ? ' pending' : '') + '" id="rep-' + esc(r.reportUuid) + '">' +
+      // ★差し戻しは最初から開いておく（理由が目に入るように）
+      var openCls = (short || returned) ? ' open' : '';
+      return '<div class="rep' + openCls + (returned ? ' returned' : awaiting ? ' awaiting' : '') + '" id="rep-' + esc(r.reportUuid) + '">' +
         '<div class="top" onclick="App.toggleRep(\'' + esc(r.reportUuid) + '\')">' +
           '<div><div class="store">' + esc(r.storeClean || r.caseNo) + '</div>' +
-          '<div class="meta">' + esc(period) + ' ／ ' + esc(qtyTxt) + esc(gpsTxt) +
-          (r.tabName ? ' ／ ' + esc(r.tabName) : '') + '</div>' + gpsWarn + '</div>' +
+          '<div class="meta">' + esc(period) + ' ／ ' + esc(qtyTxt) + esc(gpsTxt) + '</div>' + gpsWarn + '</div>' +
           badge + '<span class="rep-chev" aria-hidden="true">›</span>' +
         '</div>' +
-        '<div class="actions">' + amendMsg + amendBtn + gpsBtn + '</div>' +
+        '<div class="actions">' + stateMsg + amendMsg + editBtn + gpsBtn + '</div>' +
       '</div>';
     }).join('');
   }
@@ -5129,10 +5160,9 @@ var App = (function() {
   }
 
   /**
-   * 履歴の「✏️ 数字を修正」。
-   * ★2026-08-24 社長指示で**承認制**になった。ここでは取消（減算）を一切行わない。
-   *   旧内容を読み込んで入力画面に載せるだけ。送信すると「修正申請」になり、
-   *   管理者が承認したときに初めて「取消 → 入れ直し」がサーバ側でまとめて行われる。
+   * 履歴の「✏️ 直す」（承認待ち・差し戻しの報告だけ・2026-12-15 承認制）。
+   * ★ここでは何も書き換えない。前の内容を読み込んで入力画面に載せるだけ。
+   *   「直した内容で送る」を押すと editPendingReport で前の報告と入れ替わる（承認されるまでは何回でも）。
    */
   function correctReport(reportUuid) {
     if (gpsBusyBlock()) return;
@@ -5153,10 +5183,18 @@ var App = (function() {
         alert('報告の内容を読み込めませんでした: ' + ((detail && (detail.message || detail.code)) || ''));
         return;
       }
+      // ★もう承認された・別の画面で直された（2026-12-15）＝直せない。履歴を読み直して今の状態を見せる
+      if (detail.canEdit === false) {
+        alert(detail.status === 'APPLIED'
+          ? 'この報告は、もう承認されました（直せません）。\n直したいときは、承認する人に連絡してください。'
+          : 'この報告は、いまは直せません。履歴を読み直します。');
+        loadReports();
+        return;
+      }
       prefillFromDetail(detail);
       switchTab('home');
-      $('resultArea').innerHTML = '<div class="msg msg-warn">数字を直して「修正内容を申請する」を押してください。' +
-        '<br><b>いまの報告内容はそのまま残っています</b>（管理者が承認すると差し替わります）。</div>';
+      $('resultArea').innerHTML = '<div class="msg msg-warn">数字を直して「直した内容で送る」を押してください。' +
+        '<br>承認されるまでは何回でも直せます（送ると、前の内容と入れ替わります）。</div>';
       $('resultArea').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }).catch(function(e) {
       done();
@@ -5171,7 +5209,8 @@ var App = (function() {
     state.correctingCase = {
       __amend: true,                         // ★通常の案件と取り違えないための目印（caseKeyOf で使う）
       caseNo: detail.caseNo,
-      reportUuid: detail.reportUuid || '',   // ★修正申請の対象＝この報告
+      reportUuid: detail.reportUuid || '',   // ★直す報告＝この報告と入れ替わる（2026-12-15）
+      returnReason: detail.returnReason || '',
       storeClean: detail.storeClean || detail.caseNo,
       areaDisplay: detail.areaDisplay || '',
       distStart: detail.distStart || todayIso(),
@@ -5185,11 +5224,20 @@ var App = (function() {
     };
     $('distStart').value = state.correctingCase.distStart;
     $('distEnd').value = state.correctingCase.distEnd;
+    // ★差し戻しの理由を、直している間ずっと見えるところに出す（2026-12-15）
+    if ($('amendReturn')) {
+      $('amendReturn').innerHTML = detail.returnReason
+        ? '<div class="msg msg-err" style="white-space:pre-wrap">↩ 差し戻しの理由：' + esc(detail.returnReason) + '</div>' : '';
+    }
     // ★前回の勤務時間を戻す（2026-08-24 レビュー）。戻さないと既定の8時間のまま申請され、
     //   直すつもりのない勤務実績まで書き換わってしまう。
     resetWorkFields();
     if (detail.workH != null && detail.workH !== '' && $('workWorkH')) {
       $('workWorkH').value = detail.workH;
+    }
+    // ★休憩も前の値に戻す（2026-12-15・直すつもりのない休憩が既定の1時間に変わらないように）
+    if (detail.breakH != null && detail.breakH !== '' && $('workBreakH')) {
+      $('workBreakH').value = detail.breakH;
     }
     // ★前回の配布時間も戻す（2026-09-11）。戻さないと空欄になり、
     //   「配布時間が未入力です」で修正申請が送れない／直すつもりのない時間が消える。
@@ -6833,11 +6881,11 @@ var App = (function() {
     if (!force) {
       var who = (r.staff || []).map(function(s) { return s.name; }).join('、');
       // ★取消の副作用を明記する（U-4）。割当が消えると、その日の報告を本人が
-      //   「✏️数字を修正」で直せなくなる（管理者取消が必要になる）。
+      //   直せなくなる（2026-12-15 からは承認制＝承認待ちの報告は「✏️ 直す」で直せる。割当の確認はしない）。
       if (ask !== true) {
         return uiConfirm('「' + r.distDate + '　' + r.storeClean + '」の予定を取り消します（担当 ' + who + ' 全員）。よろしいですか？\n\n' +
                    '・提出済みの報告・集計はそのまま残ります\n' +
-                   '・※この日の報告を本人が直せなくなります（数字の修正は管理者にご依頼ください）',
+                   '・※まだ報告していない人は、この日の報告を送れなくなります（送った報告は承認待ちのまま残り、本人が直せます）',
           { ok: '予定を取り消す', danger: true }, function() { deleteRegistration(i, false, true); });
       }
     }
@@ -6847,7 +6895,7 @@ var App = (function() {
         $('regListResult').innerHTML = '<div class="msg msg-ok">' + esc(res.message || '取り消しました') + '</div>';
         loadRegistrations();
       } else if (res.code === 'E_REPORTED' && res.needsConfirm) {
-        uiConfirm(res.message + '\n\n※この日の報告を本人が直せなくなります（数字の修正は管理者にご依頼ください）',
+        uiConfirm(res.message + '\n\n※まだ報告していない人は、この日の報告を送れなくなります（送った報告は承認待ちのまま残り、本人が直せます）',
           { ok: '取り消す', danger: true }, function() { deleteRegistration(i, true); },
           function() { $('regListResult').innerHTML = ''; });
       } else {
@@ -7330,7 +7378,7 @@ var App = (function() {
 
   function renderPendingAmends(list) {
     var sv = $('staffView'); if (sv) sv.classList.toggle('amend-empty', !list.length);   // ★#19 PCで空きを作らない
-    if (!list.length) { $('pendingAmendList').innerHTML = '<div class="empty">承認待ちの修正報告はありません</div>'; return; }
+    if (!list.length) { $('pendingAmendList').innerHTML = '<div class="empty">前に出された修正の申請はありません</div>'; return; }
     $('pendingAmendList').innerHTML = list.map(function(r) {
       // 変わった町だけを出す（全町を並べると、どこが変わったのか分からない）
       var diff = (r.diffs || []).map(function(d) {
@@ -7640,6 +7688,7 @@ var App = (function() {
   function loadReportBoard() {
     var rb = rbState();
     if (rb.mode === 'absent') { loadAbsentBoard(); return; }   // 当日欠勤の表は別に読む（［↻ 更新］もここを通る）
+    if (rb.mode === 'approval') { loadApprovals(); return; }   // ★承認待ち（2026-12-15）も別に読む
     var seq = ++rb.seq;   // 遅れて届いた古い応答は捨てる（拠点や月を続けて押したとき）
     rb.data = null; rb.sel = null;   // 前の拠点・月の中身は捨てる（読み込み中に表/スタッフ別を押しても出さない）
     rbRenderControls();
@@ -7669,13 +7718,21 @@ var App = (function() {
     $('rbModeMatrix').classList.toggle('on', rb.mode === 'matrix');
     $('rbModeStaff').classList.toggle('on', rb.mode === 'staff');
     $('rbModeAbsent').classList.toggle('on', rb.mode === 'absent');
-    $('rbMonthBar').style.display = rb.mode === 'absent' ? 'none' : '';   // 当日欠勤は直近12か月をまとめて出すので月の切替は無い
+    if ($('rbModeApproval')) $('rbModeApproval').classList.toggle('on', rb.mode === 'approval');
+    // 当日欠勤は直近12か月をまとめて出す／承認待ちは月に関係なく全部出す＝月の切替は無い
+    $('rbMonthBar').style.display = (rb.mode === 'absent' || rb.mode === 'approval') ? 'none' : '';
   }
   function rbBase(b) {
     var rb = rbState(); rb.base = b;
     if (rb.mode === 'absent') {   // 当日欠勤は読んだ表を拠点で絞るだけ（報告の表は拠点が変わったので次に開くとき読み直す）
       rb.seq++; rb.data = null; rb.absSel = null;
       rbRenderControls(); rbRenderAbsent(); return;
+    }
+    if (rb.mode === 'approval') {   // ★承認待ちも読んだ一覧を拠点で絞るだけ（2026-12-15）
+      rb.seq++; rb.data = null;
+      rbRenderControls();
+      if (apState().loaded) rbRenderApprovals(); else loadApprovals();
+      return;
     }
     loadReportBoard();
   }
@@ -7684,7 +7741,8 @@ var App = (function() {
     var rb = rbState(), was = rb.mode;
     rb.mode = m; rbRenderControls();
     if (m === 'absent') { rb.seq++; rb.data = null; loadAbsentBoard(); return; }   // 開くたびに読み直す（読み込み中の報告の表は捨てる＝戻ったら読み直す）
-    if (was === 'absent' || !rb.data) { loadReportBoard(); return; }   // 当日欠勤から戻ったら報告の表を読み直す
+    if (m === 'approval') { rb.seq++; rb.data = null; loadApprovals(); return; }   // ★承認待ち（2026-12-15）も開くたびに読み直す
+    if (was === 'absent' || was === 'approval' || !rb.data) { loadReportBoard(); return; }   // 当日欠勤・承認待ちから戻ったら報告の表を読み直す
     rbRender();
   }
 
@@ -7781,6 +7839,7 @@ var App = (function() {
     else if (c.warn) cls = 'rb-warn';
     else if (c.qty || c.applied) cls = 'rb-ok';
     else if (c.marks && c.marks.indexOf('欠') >= 0) cls = 'rb-absent';   // 当日欠勤（2026-11-13）
+    else if (c.marks && (c.marks.indexOf('承') >= 0 || c.marks.indexOf('戻') >= 0)) cls = 'rb-wait';   // ★承認待ち・差し戻し（2026-12-15）
     else if (c.marks && c.marks.some(function(m) { return m === '送迎' || m === '指導' || m === '配布なし'; })) cls = 'rb-nod';
     else if (c.marks && c.marks.indexOf('予') >= 0) cls = 'rb-plan';
     return { t: t.join(' ') + (c.warn ? ' ⚠' : ''), cls: cls };
@@ -7789,12 +7848,14 @@ var App = (function() {
   function rbRender() {
     var rb = rbState(), bd = rb.data;
     if (rb.mode === 'absent') { rbRenderAbsent(); return; }   // 報告の表が遅れて届いても、当日欠勤の画面は上書きしない
+    if (rb.mode === 'approval') { rbRenderApprovals(); return; }   // 承認待ちの画面も上書きしない
     if (!bd) return;
     var tt = bd.totals || {};
-    $('rbSummary').innerHTML = '<div class="rb-sum">合計 <b>' + (tt.qty || 0).toLocaleString() + '部</b> ／ 報告 <b>' + (tt.reports || 0) + '件</b>' +
+    $('rbSummary').innerHTML = rbFlashHtml() + '<div class="rb-sum">合計 <b>' + (tt.qty || 0).toLocaleString() + '部</b> ／ 報告 <b>' + (tt.reports || 0) + '件</b>' +
+      (tt.awaiting ? ' ／ <span style="color:#b06000;font-weight:700">承認待ち・差し戻し ' + tt.awaiting + '件</span>' : '') +
       (tt.missed ? ' ／ <span style="color:#c5221f;font-weight:700">報告忘れ ' + tt.missed + '件</span>' : '') +
       (tt.gpsShort ? ' ／ <span style="color:#b06000;font-weight:700">⚠GPS不足 ' + tt.gpsShort + '件</span>' : '') +
-      '<br><span style="font-size:12px">数字＝部数・送迎/指導＝配布なし・<span style="color:#c5221f">未＝報告忘れ</span>・<span style="color:#c5221f">欠＝当日欠勤</span>・予＝これからの予定・⚠＝GPS画像が足りない</span></div>';
+      '<br><span style="font-size:12px">数字＝部数・送迎/指導＝配布なし・<span style="color:#c5221f">未＝報告忘れ</span>・<span style="color:#c5221f">欠＝当日欠勤</span>・予＝これからの予定・⚠＝GPS画像が足りない・<span style="color:#b06000">承＝承認待ち・戻＝差し戻し</span>（部数は承認されてから数えます）</span></div>';
     if (!bd.staff.length) { $('rbBody').innerHTML = '<div class="empty">この月・この拠点の報告や予定はまだありません</div>'; return; }
     if (rb.mode === 'staff') { rbRenderStaff(); return; }
     var head = '<tr><th class="rb-nm">氏名</th><th>月合計</th>' + bd.days.map(function(d) {
@@ -7818,6 +7879,16 @@ var App = (function() {
     rbRenderDetail();
   }
 
+  /** 世帯数を超えた町と、スタッフが書いた理由（報告管理のカード・承認待ちのカードで共用・2026-12-15） */
+  function rbOvhHtml(list) {
+    if (!list || !list.length) return '';
+    return '<div class="rb-ovh"><div class="t">⚠ 世帯数を超えた町</div>' + list.map(function(o) {
+          var n = function(v) { return Number(v || 0).toLocaleString('en-US'); };
+          return '<div class="tw">' + esc(o.town) + '　' + n(o.qty) + '部 ／ 世帯数 ' + n(o.hh) + '</div>' +
+            (o.reason ? '<div class="r">理由：' + esc(o.reason) + '</div>' : '<div class="w">理由はまだ書かれていません</div>');
+        }).join('') + '</div>';
+  }
+
   /** 報告1件のカード */
   function rbRepHtml(x) {
     var role = x.role !== '配布' ? '<span class="rb-tag" style="background:#e8f0fe;color:#1967d2">' + esc(x.role) + '</span>' : '';
@@ -7835,16 +7906,26 @@ var App = (function() {
     var memo = (typeof x.memo === 'string' && x.memo.trim())
       ? '<div class="rb-memo">' + esc(x.memo) + '</div>' : '';
     // ★世帯数を超えた町と、スタッフが書いた理由（2026-12-10 社長依頼）
-    var ovh = (x.overHh && x.overHh.length)
-      ? '<div class="rb-ovh"><div class="t">⚠ 世帯数を超えた町</div>' + x.overHh.map(function(o) {
-          var n = function(v) { return Number(v || 0).toLocaleString('en-US'); };
-          return '<div class="tw">' + esc(o.town) + '　' + n(o.qty) + '部 ／ 世帯数 ' + n(o.hh) + '</div>' +
-            (o.reason ? '<div class="r">理由：' + esc(o.reason) + '</div>' : '<div class="w">理由はまだ書かれていません</div>');
-        }).join('') + '</div>'
-      : '';
+    var ovh = rbOvhHtml(x.overHh);
+    // ★配布報告の承認（2026-12-15）: 承認待ち・差し戻しは印と［承認待ちを開く］。承認済みは、承認する人だけ［承認を取り消す］
+    var apTag = x.awaiting ? ' <span class="st-badge st-' + esc(x.status) + '">' + (x.status === 'RETURNED' ? '差し戻し' : '承認待ち') + '</span>' : '';
+    var apAct = '';
+    if (x.awaiting) {
+      apAct = (x.returnReason ? '<div class="msg msg-err" style="margin-top:6px;white-space:pre-wrap">↩ 差し戻しの理由：' + esc(x.returnReason) + '</div>' : '') +
+        '<button type="button" class="btn-ghost" style="margin-top:6px" onclick="App.apGoto(' + jsStr(x.reportUuid) + ')">承認待ちの一覧で見る</button>';
+    } else if (state.canApproveReports && x.status === 'APPLIED' && x.role === '配布' && x.reportUuid) {
+      var rbs = rbState();
+      apAct = rbs.unap === x.reportUuid
+        ? '<div class="ap-box"><b>↩️ 承認を取り消して、本人に戻します</b>' +
+          '<div class="case-info">集計から外れ、同じ内容が「差し戻し」として本人の履歴に戻ります（GPS画像もそのまま）。本人が直して送り直すと、また承認待ちになります。</div>' +
+          '<textarea id="rbUnapReason" maxlength="300" placeholder="取り消す理由（本人に表示されます）"></textarea>' +
+          '<div class="ap-btns"><button type="button" class="btn-ghost" onclick="App.rbUnapCancel()">やめる</button>' +
+          '<button type="button" class="btn-primary" style="background:#c5221f" onclick="App.rbUnapSave(' + jsStr(x.reportUuid) + ')">取り消して本人に戻す</button></div></div>'
+        : '<button type="button" class="btn-ghost" style="margin-top:6px" onclick="App.rbUnapStart(' + jsStr(x.reportUuid) + ')">↩️ 承認を取り消す（本人に戻す）</button>';
+    }
     return '<div class="rb-rep"><div class="hd"><span>' + Number(x.date.slice(5, 7)) + '/' + Number(x.date.slice(8, 10)) +
-      '(' + rbDow(x.date) + ') ' + esc(x.store) + role + '</span></div>' +
-      '<div class="nums">' + nums + '</div><div>' + gps + link + '</div>' + ovh + memo + '</div>';
+      '(' + rbDow(x.date) + ') ' + esc(x.store) + role + apTag + '</span></div>' +
+      '<div class="nums">' + nums + '</div><div>' + gps + link + '</div>' + ovh + memo + apAct + '</div>';
   }
 
   function rbOpenCell(staffId, date) {
@@ -7902,6 +7983,307 @@ var App = (function() {
       return '<div class="rb-staff" id="rbs-' + esc(r.staffId) + '"><div class="rb-staff-hd" onclick="App.rbToggleStaff(\'' + esc(r.staffId) + '\')">' +
         '<div><span class="nm">' + (open ? '▼ ' : '▶ ') + esc(r.name) + '</span>' + badge + '</div><div class="st">' + st + '</div></div>' + body + '</div>';
     }).join('');
+  }
+
+  // ═══ ★配布報告の承認（2026-12-15 社長指示） ═══
+  //   スタッフの配布報告はまず「承認待ち」。承認する人（__設定__ OVERTIME_ADMINS＝残業と同じ人）が
+  //   ［承認する］［直して承認］［差し戻す］をここ（📊 報告管理 →［承認待ち］）で行う。
+  //   承認済みの報告は、報告の中身のカードの［↩️ 承認を取り消す］で本人に戻す（修正申請の代わり）。
+  //   届いたときは、承認する人の画面に「配布報告が届いています」を1報告につき1回出す（開いたときと、開いている間は1分ごと）。
+  function apState() {
+    if (!state.ap) state.ap = { items: [], canApprove: false, gpsMin: 0, open: {}, newUuid: {}, seq: 0, focus: null, loaded: false };
+    return state.ap;
+  }
+  /** 報告管理の上に一度だけ出すお知らせ（承認した・取り消した など） */
+  function rbFlashHtml() {
+    var f = state.rbFlash; state.rbFlash = null;
+    return f ? '<div class="msg ' + (f.err ? 'msg-err' : 'msg-ok') + '" style="white-space:pre-wrap">' + esc(f.text) + '</div>' : '';
+  }
+  function apSetCount(n) {
+    var el = $('rbApN'); if (!el) return;
+    el.textContent = n > 0 ? String(n) : '';
+    el.classList.toggle('hidden', !(n > 0));
+  }
+  function apDay(iso) { iso = String(iso || ''); return iso.length >= 10 ? Number(iso.slice(5, 7)) + '/' + Number(iso.slice(8, 10)) + '(' + rbDow(iso.slice(0, 10)) + ')' : iso; }
+  function apAt(iso) { iso = String(iso || ''); return iso.length >= 16 ? apDay(iso) + ' ' + iso.slice(11, 16) : iso; }
+  function apFind(u) { return (apState().items || []).filter(function(x) { return x.reportUuid === u; })[0] || null; }
+
+  function loadApprovals() {
+    var rb = rbState(), ap = apState();
+    var seq = ++ap.seq;
+    rbRenderControls();
+    $('rbSummary').innerHTML = '';
+    $('rbDetail').innerHTML = '';
+    if ($('rbSplit')) $('rbSplit').classList.remove('has-detail');
+    $('rbBody').innerHTML = '<div class="empty"><span class="spin" style="border-color:var(--c-primary);border-top-color:transparent"></span> 読み込み中…</div>';
+    api({ action: 'approvalList' }).then(function(res) {
+      if (seq !== ap.seq || rb.mode !== 'approval') return;
+      if (!res || !res.ok) { $('rbBody').innerHTML = errHtml(res || {}, '読み込めませんでした'); return; }
+      ap.items = res.items || []; ap.canApprove = !!res.canApprove; ap.gpsMin = Number(res.gpsMin) || 0; ap.loaded = true;
+      apSetCount(res.awaiting || 0);
+      // 一覧を開いた＝届いた報告は見た（同じ報告のお知らせはもう出さない）
+      apMarkSeen(ap.items.filter(function(x) { return x.status === 'AWAITING'; }).map(function(x) { return x.reportUuid; }));
+      rbRenderApprovals();
+      if (ap.focus) {
+        var card = $('ap-' + ap.focus); ap.focus = null;
+        if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }).catch(function(e) {
+      if (seq !== ap.seq || rb.mode !== 'approval') return;
+      $('rbBody').innerHTML = '<div class="msg msg-err">接続できません: ' + esc(e.message) + '</div>';
+    });
+  }
+
+  function rbRenderApprovals() {
+    var rb = rbState(), ap = apState();
+    if (rb.mode !== 'approval') return;
+    $('rbDetail').innerHTML = '';
+    if (!ap.loaded) return;
+    var list = (ap.items || []).filter(function(x) { return !rb.base || x.base === rb.base; });
+    var nA = list.filter(function(x) { return x.status === 'AWAITING'; }).length, nR = list.length - nA;
+    $('rbSummary').innerHTML = rbFlashHtml() + '<div class="rb-sum">承認待ち <b>' + nA + '件</b>' +
+      (nR ? ' ／ <span style="color:#c5221f;font-weight:700">差し戻し（本人が直すのを待っている） ' + nR + '件</span>' : '') +
+      (rb.base ? '（' + esc(rb.base) + '）' : '') +
+      '<br><span style="font-size:12px">承認すると受け付けになり、集計（インセン集計シートへの自動送信）とカレンダーのメモに入ります。承認されるまでは、スタッフ本人が何回でも直せます。</span>' +
+      (ap.canApprove ? '' : '<br><span style="font-size:12px;color:#b06000;font-weight:700">承認・差し戻しは、決められた人（承認する人）だけができます。ここは見るだけです。</span>') +
+      '</div>';
+    if (!list.length) { $('rbBody').innerHTML = '<div class="empty">' + (rb.base ? 'この拠点の' : '') + 'いま承認待ちの報告はありません</div>'; return; }
+    $('rbBody').innerHTML = list.map(apCardHtml).join('');
+  }
+
+  function apCardHtml(x) {
+    var ap = apState(), mode = ap.open[x.reportUuid] || '';
+    var ret = x.status === 'RETURNED';
+    var n = function(v) { return Number(v || 0).toLocaleString('en-US'); };
+    var badge = '<span class="st-badge st-' + esc(x.status) + '">' + (ret ? '差し戻し' : '承認待ち') + '</span>';
+    var baseTag = x.base ? ' <span class="badge-inline" style="background:' + esc(BASE_COLORS[x.base] || '#868e96') + ';color:#fff;font-size:11px">' + esc(x.base) + '</span>' : '';
+    var edits = x.edits ? '<div class="sub">✏️ 本人が ' + x.edits + '回 直しました' + (x.prevTotal != null ? '（直す前 ' + n(x.prevTotal) + '部）' : '') + '</div>' : '';
+    var retMsg = ret
+      ? '<div class="msg msg-err" style="margin-top:6px;white-space:pre-wrap">↩ ' + esc(x.returnedBy || '') + 'が差し戻しました（' + esc(apAt(x.returnedAt)) + '）' +
+        (x.returnReason ? '\n理由：' + esc(x.returnReason) : '') + '\n本人が直して送り直すのを待っています。</div>'
+      : '';
+    var lines = (x.lines || []);
+    var rows = lines.map(function(l, i) {
+      var q = mode === 'edit'
+        ? '<input type="number" inputmode="numeric" min="0" step="1" id="apq-' + esc(x.reportUuid) + '-' + i + '" value="' + esc(l.qty) + '" oninput="App.apEditSum(' + jsStr(x.reportUuid) + ')">'
+        : n(l.qty) + '部';
+      return '<tr><td>' + esc(l.town) + '</td><td class="q">' + q + '</td></tr>';
+    }).join('');
+    var tot = '<tr><td><b>合計</b></td><td class="q"><b id="apt-' + esc(x.reportUuid) + '">' + n(x.total) + '部</b></td></tr>';
+    var dm = Number(x.distMin) || 0;
+    var work = mode === 'edit'
+      ? '<div style="margin-top:6px">配布時間 <input type="number" inputmode="numeric" min="0" id="apdh-' + esc(x.reportUuid) + '" value="' + Math.floor(dm / 60) + '" style="width:64px"> 時間 ' +
+        '<input type="number" inputmode="numeric" min="0" max="59" id="apdm-' + esc(x.reportUuid) + '" value="' + (dm % 60) + '" style="width:64px"> 分</div>'
+      : '<div class="sub">' + [dm ? '配布時間 ' + rbHm(dm) : '配布時間 —', x.cph != null && x.cph !== '' ? '部数毎時 <b>' + esc(x.cph) + '</b>部/h' : '',
+          x.workH != null && x.workH !== '' ? '勤務 ' + esc(x.workH) + '時間' : '', x.breakH != null && x.breakH !== '' ? '休憩 ' + esc(x.breakH) + '時間' : '']
+          .filter(Boolean).join('・') + '</div>';
+    var gpsShort = x.gpsCount != null && ap.gpsMin > 0 && x.gpsCount < ap.gpsMin;
+    var gps = '<div class="sub">' + (x.gpsCount == null ? '' : (gpsShort ? '<span style="color:#b06000;font-weight:700">⚠ GPS ' + x.gpsCount + '枚（' + ap.gpsMin + '枚必要）</span>' : '📷 GPS ' + x.gpsCount + '枚')) +
+      (x.folderUrl ? ' <a href="' + esc(x.folderUrl) + '" target="_blank" rel="noopener" style="font-weight:700">📂 GPSを開く</a>' : '') + '</div>';
+    var ovh = rbOvhHtml(x.overHh);   // 報告管理のカードと同じ部品
+    var btns = '';
+    if (ap.canApprove) {
+      var u = jsStr(x.reportUuid);
+      if (mode === 'edit') {
+        btns = '<div class="case-info" style="margin-top:6px">数字を直して［この内容で承認する］を押してください（本人の報告として直して、そのまま承認します。承認メモに直す前の部数が残ります）。</div>' +
+          '<div class="ap-btns"><button type="button" class="btn-ghost" onclick="App.apCancel(' + u + ')">やめる</button>' +
+          '<button type="button" class="btn-primary" onclick="App.apEditSave(' + u + ')">この内容で承認する</button></div>';
+      } else if (mode === 'return') {
+        btns = '<div class="ap-box"><b>↩ 差し戻す理由</b>（本人の履歴に出ます・300文字まで）' +
+          '<textarea id="apr-' + esc(x.reportUuid) + '" maxlength="300" placeholder="例：2丁目の部数を確かめて直してください">' + (ret ? esc(x.returnReason || '') : '') + '</textarea>' +
+          '<div class="ap-btns"><button type="button" class="btn-ghost" onclick="App.apCancel(' + u + ')">やめる</button>' +
+          '<button type="button" class="btn-primary" style="background:#c5221f" onclick="App.apReturnSave(' + u + ')">' + (ret ? '理由を書き直す' : '差し戻す') + '</button></div></div>';
+      } else {
+        btns = '<div class="ap-btns">' +
+          '<button type="button" class="btn-primary" onclick="App.apApprove(' + u + ')">' + (ret ? '✅ このまま承認する' : '✅ 承認する') + '</button>' +
+          '<button type="button" class="btn-ghost" onclick="App.apEditStart(' + u + ')">✏️ 直して承認</button>' +
+          '<button type="button" class="btn-ghost" onclick="App.apReturnStart(' + u + ')">↩ ' + (ret ? '差し戻しの理由を書き直す' : '差し戻す') + '</button></div>';
+      }
+    }
+    return '<div class="ap-card' + (ret ? ' ret' : '') + '" id="ap-' + esc(x.reportUuid) + '">' +
+      '<div class="hd"><span>' + esc(x.name) + baseTag + '</span>' + badge + '</div>' +
+      '<div class="sub">' + esc(apDay(x.distEnd)) + (x.distStart && x.distStart !== x.distEnd ? '（' + esc(apDay(x.distStart)) + '〜）' : '') + '　' + esc(x.store) +
+      '　／ 届いた ' + esc(apAt(x.receivedAt)) + '</div>' + edits + retMsg +
+      '<table class="ap-lines">' + rows + tot + '</table>' + work + gps + ovh + btns + '</div>';
+  }
+
+  /** 直して承認の入力中に合計を出し直す */
+  function apEditSum(u) {
+    var x = apFind(u); if (!x) return;
+    var s = 0;
+    (x.lines || []).forEach(function(l, i) { var el = $('apq-' + u + '-' + i); s += Math.max(0, Math.floor(Number(el && el.value) || 0)); });
+    var t = $('apt-' + u); if (t) t.textContent = s.toLocaleString('en-US') + '部';
+  }
+  function apEditStart(u) {
+    var ap = apState(); ap.open = {}; ap.open[u] = 'edit';
+    if (!ap.newUuid[u]) ap.newUuid[u] = uuid();   // ★押し直し・再送でも同じ番号＝二重にならない
+    rbRenderApprovals();
+  }
+  function apReturnStart(u) {
+    var ap = apState(); ap.open = {}; ap.open[u] = 'return';
+    rbRenderApprovals();
+    var t = $('apr-' + u); if (t && t.focus) t.focus();
+  }
+  function apCancel(u) { var ap = apState(); delete ap.open[u]; rbRenderApprovals(); }
+
+  /** 承認・差し戻しのあと（一覧を読み直し、報告の表も次に開くとき読み直す） */
+  function apAfter(res, okText) {
+    var rb = rbState(), ap = apState();
+    if (res && res.ok) {
+      state.rbFlash = { text: okText || res.message || 'できました' };
+      ap.open = {};
+      rb.data = null;
+      hapticOk();
+    } else {
+      state.rbFlash = { err: true, text: (res && (res.message || res.code)) || 'できませんでした' };
+    }
+    loadApprovals();
+  }
+  function apApprove(u, ok) {
+    var x = apFind(u); if (!x) return;
+    if (ok !== true) {
+      return uiConfirm(x.name + 'さんの報告を承認します。\n' + x.store + '　' + apDay(x.distEnd) + '　' + Number(x.total || 0).toLocaleString('en-US') + '部\n\n' +
+        '承認すると受け付けになり、集計（インセン集計シートへの自動送信）とカレンダーのメモに入ります。',
+        { ok: '承認する' }, function() { apApprove(u, true); });
+    }
+    api({ action: 'approveReport', reportUuid: u }).then(function(res) {
+      apAfter(res, res && res.ok ? x.name + 'さん：' + (res.message || '承認しました') : '');
+    }).catch(function(e) { state.rbFlash = { err: true, text: '接続できません: ' + e.message + '（もう一度押しても二重にはなりません）' }; rbRenderApprovals(); });
+  }
+  function apReturnSave(u) {
+    var x = apFind(u); if (!x) return;
+    var t = $('apr-' + u), reason = String((t && t.value) || '').trim();
+    if (!reason) { alert('差し戻す理由を書いてください（本人の履歴に出ます）。'); if (t && t.focus) t.focus(); return; }
+    api({ action: 'returnReport', reportUuid: u, reason: reason }).then(function(res) {
+      apAfter(res, res && res.ok ? x.name + 'さん：' + (res.message || '差し戻しました') : '');
+    }).catch(function(e) { state.rbFlash = { err: true, text: '接続できません: ' + e.message }; rbRenderApprovals(); });
+  }
+  function apEditSave(u, ok) {
+    var ap = apState(), x = apFind(u); if (!x) return;
+    var lines = (x.lines || []).map(function(l, i) {
+      var el = $('apq-' + u + '-' + i), v = String((el && el.value) || '').trim();
+      return { town: l.town, qty: v === '' ? 0 : Number(v) };
+    });
+    var bad = lines.filter(function(l) { return !(l.qty >= 0) || l.qty !== Math.floor(l.qty); })[0];
+    if (bad) { alert('「' + bad.town + '」の部数は0以上の整数で入れてください。'); return; }
+    var total = lines.reduce(function(s, l) { return s + l.qty; }, 0);
+    if (!(total > 0)) { alert('合計が0部です。配っていない報告は［差し戻す］で本人に戻してください。'); return; }
+    var hh = $('apdh-' + u), mm = $('apdm-' + u);
+    var h = Math.floor(Number(hh && hh.value) || 0), m = Math.floor(Number(mm && mm.value) || 0);
+    if (h < 0 || m < 0 || m > 59) { alert('配布時間の「分」は0〜59で入れてください。'); return; }
+    var distMin = h * 60 + m;
+    if (!(distMin > 0)) { alert('配布時間を入れてください。'); return; }
+    if (ok !== true) {
+      return uiConfirm(x.name + 'さんの報告を直して承認します。\n' + x.store + '　' + apDay(x.distEnd) + '\n\n' +
+        Number(x.total || 0).toLocaleString('en-US') + '部 → ' + total.toLocaleString('en-US') + '部',
+        { ok: 'この内容で承認する' }, function() { apEditSave(u, true); });
+    }
+    if (!ap.newUuid[u]) ap.newUuid[u] = uuid();
+    api({ action: 'approveReportEdited', reportUuid: u, newUuid: ap.newUuid[u], lines: lines, work: { distMin: distMin } }).then(function(res) {
+      if (res && res.ok) delete ap.newUuid[u];
+      apAfter(res, res && res.ok ? x.name + 'さん：' + (res.message || '直して承認しました') : '');
+    }).catch(function(e) { state.rbFlash = { err: true, text: '接続できません: ' + e.message + '（もう一度押しても二重にはなりません）' }; rbRenderApprovals(); });
+  }
+  /** ［承認待ちの一覧で見る］／お知らせの［中身を見る］ */
+  function apGoto(u) {
+    var rb = rbState();
+    rb.mode = 'approval'; rb.sel = null;
+    apState().focus = u || null;
+    if (state.tab !== 'reportadmin') switchTab('reportadmin'); else loadReportBoard();
+  }
+
+  // ─── 承認を取り消す（報告管理の報告カード・承認する人だけ） ───
+  function rbUnapStart(u) { var rb = rbState(); rb.unap = u; rbRender(); var t = $('rbUnapReason'); if (t && t.focus) t.focus(); }
+  function rbUnapCancel() { var rb = rbState(); rb.unap = null; rbRender(); }
+  function rbUnapSave(u, ok) {
+    var t = $('rbUnapReason'), reason = String((t && t.value) || '').trim();
+    if (!reason) { alert('取り消す理由を書いてください（本人の履歴に出ます）。'); if (t && t.focus) t.focus(); return; }
+    if (ok !== true) {
+      return uiConfirm('この報告の承認を取り消して、本人に戻します。\n\n集計から外れ、同じ内容が「差し戻し」として本人の履歴に戻ります。本人が直して送り直すと、また承認待ちになります。\n\n※インセン集計シートへ送ったあとなら、取り除けたか・手で直すことがあるかを、このあと表示します。',
+        { ok: '取り消して本人に戻す', danger: true }, function() { rbUnapSave(u, true); });
+    }
+    api({ action: 'unapproveReport', reportUuid: u, reason: reason }).then(function(res) {
+      var rb = rbState(); rb.unap = null;
+      state.rbFlash = (res && res.ok) ? { text: res.message || '承認を取り消しました', err: !!res.needsManualBmz }
+                                      : { err: true, text: (res && (res.message || res.code)) || '取り消せませんでした' };
+      loadReportBoard();
+    }).catch(function(e) { state.rbFlash = { err: true, text: '接続できません: ' + e.message }; rbRender(); });
+  }
+
+  // ─── 「配布報告が届いています」のお知らせ（承認する人だけ・1報告につき1回） ───
+  //   見せた報告の番号は端末に覚える（hp_apSeen）。本人が直すと新しい番号になる＝また1回だけ出る（社長決定）。
+  var AP_SEEN_KEY = 'hp_apSeen';
+  var _apTimer = null, _apQueue = [], _apCur = null, _apBusy = false;
+  function apSeen() {
+    try { var o = JSON.parse(lsGet(AP_SEEN_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+  }
+  function apMarkSeen(list) {
+    if (!list || !list.length) return;
+    var o = apSeen(), now = Date.now(), keep = {};
+    list.forEach(function(u) { o[u] = now; });
+    Object.keys(o).forEach(function(k) { if (now - Number(o[k]) < 60 * 86400000) keep[k] = o[k]; });   // 60日より前は捨てる
+    lsSet(AP_SEEN_KEY, JSON.stringify(keep));
+  }
+  function apPingStart() {
+    if (_apTimer) return;
+    apPing();
+    _apTimer = setInterval(function() {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;   // 見ていない間は問い合わせない
+      apPing();
+    }, 60000);
+    try { document.addEventListener('visibilitychange', apOnVisible); } catch (e) {}
+  }
+  function apPingStop() {
+    if (_apTimer) { clearInterval(_apTimer); _apTimer = null; }
+    try { document.removeEventListener('visibilitychange', apOnVisible); } catch (e) {}
+    _apQueue = []; _apCur = null;
+    var p = $('apPop'); if (p) p.classList.add('hidden');
+  }
+  function apOnVisible() { if (document.visibilityState === 'visible' && state.canApproveReports) apPing(); }
+  function apPing() {
+    if (!state.canApproveReports || _apBusy) return;
+    _apBusy = true;
+    api({ action: 'approvalPing' }).then(function(res) {
+      _apBusy = false;
+      if (!res || !res.ok || !res.canApprove) return;
+      apSetCount(res.count || 0);
+      var items = res.items || [], live = {}, has = {};
+      items.forEach(function(it) { live[it.reportUuid] = true; });
+      _apQueue = _apQueue.filter(function(q) { return live[q.reportUuid]; });   // もう承認・差し戻し・直された報告は出さない
+      _apQueue.forEach(function(q) { has[q.reportUuid] = true; });
+      if (_apCur) has[_apCur.reportUuid] = true;
+      var seen = apSeen();
+      items.forEach(function(it) { if (!seen[it.reportUuid] && !has[it.reportUuid]) _apQueue.push(it); });
+      apShowNext();
+    }, function() { _apBusy = false; });
+  }
+  function apShowNext() {
+    if (_apCur || !_apQueue.length) return;
+    // 確認の窓・世帯数の理由の画面が出ている間は重ねない（次の問い合わせのときに出す）
+    if (ucOpen() || ($('ovhView') && !$('ovhView').classList.contains('hidden'))) return;
+    var it = _apQueue.shift();
+    _apCur = it;
+    apMarkSeen([it.reportUuid]);   // ★出した時点で「見た」＝同じ報告で2回は出さない
+    $('apPopTitle').textContent = it.edited ? '📥 直した配布報告が届いています' : '📥 配布報告が届いています';
+    $('apPopBody').innerHTML = '<b>' + esc(it.name) + '</b>さん<br>' + esc(it.store) + '　' + esc(apDay(it.distEnd)) +
+      '<br>合計 <b>' + Number(it.total || 0).toLocaleString('en-US') + '部</b>' +
+      (it.edited ? '<br><span style="font-size:13px;color:var(--c-sub)">（本人が直して送り直した報告です）</span>' : '');
+    $('apPopMore').textContent = _apQueue.length ? 'ほかにも ' + _apQueue.length + '件 届いています' : '';
+    $('apPop').classList.remove('hidden');
+  }
+  function apPopLater() {
+    $('apPop').classList.add('hidden');
+    _apCur = null;
+    setTimeout(apShowNext, 250);
+  }
+  function apPopOpen() {
+    var it = _apCur;
+    $('apPop').classList.add('hidden');
+    _apCur = null;
+    // 一覧で全部見られる＝残りのお知らせは出さない
+    apMarkSeen(_apQueue.map(function(q) { return q.reportUuid; }));
+    _apQueue = [];
+    apGoto(it && it.reportUuid);
   }
 
   // ─── 登録済みスタッフの絞り込み（2026-11-07 社長要望: 担当者を見つけやすく） ───
@@ -10266,6 +10648,11 @@ var App = (function() {
     loadStaff: loadStaff,
     loadReportBoard: loadReportBoard, rbBase: rbBase, rbMonth: rbMonth, rbMode: rbMode, rbAbsOpen: rbAbsOpen, rbAbsClose: rbAbsClose,
     rbOpenCell: rbOpenCell, rbOpenStaff: rbOpenStaff, rbToggleStaff: rbToggleStaff, rbCloseDetail: rbCloseDetail,
+    // ★配布報告の承認（2026-12-15）
+    cancelEdit: cancelEdit, apPopLater: apPopLater, apPopOpen: apPopOpen, apGoto: apGoto,
+    apApprove: apApprove, apEditStart: apEditStart, apEditSave: apEditSave, apEditSum: apEditSum,
+    apReturnStart: apReturnStart, apReturnSave: apReturnSave, apCancel: apCancel,
+    rbUnapStart: rbUnapStart, rbUnapCancel: rbUnapCancel, rbUnapSave: rbUnapSave,
     openShiftForm: openShiftForm, closeShiftForm: closeShiftForm, toggleShiftDay: toggleShiftDay,
     submitShiftCycle: submitShiftCycle, pickMyColor: pickMyColor, toggleColorPalette: toggleColorPalette,
     updateCph: updateCph,   // ★配布時間の欄（時間・分）から呼ぶ（2026-09-11）

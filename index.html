@@ -815,6 +815,26 @@ button.spadd:disabled{color:var(--c-sub,#868e96);cursor:default}
 .st-badge, .assign .badge, .badge-inline { font-size: 12px; }
 .sgrid-dow span { font-size: 12px; }
 #bottomNav:not(.dense):not(.dense7) button { font-size: 12px; }
+/* ★権限管理（2026-12-16）: 権限の無い操作のボタンは出さない（サーバも断る）／🔐 権限管理の表 */
+body.perm-noAssignEdit .regitem-actions, body.perm-noAssignEdit #regSheet .oe-sheet-actions .btn-primary,
+body.perm-noAssignEdit #regSheet .oe-sheet-del { display: none; }
+body.perm-noStaffLink .st-perm, body.perm-noStaffLink .st-link { display: none !important; }
+.perm-wrap { overflow-x: auto; margin-top: 10px; }
+.perm-tbl { border-collapse: collapse; font-size: 13px; background: #fff; }
+.perm-tbl th, .perm-tbl td { border: 1px solid #dadce0; padding: 6px 4px; text-align: center; }
+.perm-tbl th.perm-k { font-size: 12px; font-weight: 600; min-width: 72px; max-width: 96px; vertical-align: bottom; line-height: 1.35; }
+.perm-tbl .perm-nm { text-align: left; white-space: nowrap; position: sticky; left: 0; background: #fff; z-index: 1; padding: 6px 10px; }
+.perm-tbl input[type=checkbox] { width: 20px; height: 20px; cursor: pointer; }
+.perm-tbl tr.perm-owner td { background: #f1f3f4; }
+.perm-tbl td.perm-chg, .perm-card label.perm-chg { background: #fff4d6; }
+.perm-pc { display: none; }
+body.pc .perm-pc { display: block; }
+body.pc .perm-sp { display: none; }
+.perm-card { border: 1px solid #dadce0; border-radius: 10px; padding: 10px 12px; margin-top: 10px; background: #fff; }
+.perm-card label.perm-row { display: flex; gap: 10px; align-items: flex-start; padding: 6px 4px; font-weight: normal; border-radius: 6px; }
+.perm-card label.perm-row input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+.perm-hint { color: var(--c-sub); font-size: 12px; }
+.perm-badge { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 8px; background: #e8f0fe; color: #1a73e8; margin-left: 6px; font-weight: 600; }
 /* #2 GPSの写真を選ぶボタン（スマホ標準の「ファイル選択」は小さく分かりにくい）＋選んだ写真を小さな画像で並べる */
 .gps-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 label.gps-pick { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 0; padding: 14px 12px;
@@ -1247,6 +1267,10 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
 
   <!-- ═══ ③ アカウント ═══ -->
   <div class="view hidden" id="accountView">
+    <div class="card hidden" id="noPermCard" style="border-color:#f0b400">
+      <h2>🔐 使える機能がまだありません</h2>
+      <div class="case-info" id="noPermText">管理者の業務は、権限管理で任された分だけ使えます。</div>
+    </div>
     <div class="card">
       <h2>ログイン情報</h2>
       <div id="accountBody"></div>
@@ -1751,6 +1775,7 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
       <div id="scRecentWrap" style="margin-top:14px"></div>
     </div>
 
+    <div id="otPane">   <!-- ★権限管理（2026-12-16）: 「残業」の権限が無い人には出さない -->
     <div class="card">
       <h2>⏰ 残業（勤務時間の変更）</h2>
       <div class="case-info">スタッフとその日を選んで、<b>出勤の時間</b>を変更します（役割は問いません）。<br>
@@ -1784,6 +1809,25 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
       <div class="case-info">この月に勤務時間を変更した人の一覧です（スタッフを選ばなくても見られます）。</div>
       <div id="otList" style="margin-top:10px"><div class="empty">読み込み中…</div></div>
       <button type="button" class="btn-ghost" onclick="App.loadOvertime()" style="margin-top:10px">↻ 更新</button>
+    </div>
+    </div>
+  </div>
+
+  <!-- ═══ 🔐 権限管理（北山さんだけ・2026-12-16） ═══ -->
+  <div class="view hidden" id="permView">
+    <div class="card">
+      <h2>🔐 権限管理</h2>
+      <div class="case-info">管理者ごとに、<b>任せる業務にチェック</b>を入れて［保存］を押してください。
+        チェックの無い業務は、その管理者の画面に出なくなり、<b>サーバも受け付けません</b>。<br>
+        ・<span id="permOwnerName">北山さん</span>の行は全部オンで固定です。<br>
+        ・新しく管理者になった人は<b>全部オフ</b>から始まります（<span class="perm-badge">新</span>の印）。<br>
+        ・配布員としての機能（報告・履歴・シフト提出・配布禁止）は、今まで通り名簿の権限で決まります。<br>
+        ・変えた権限は、その管理者が<b>アプリを開き直したとき</b>から画面に反映されます（操作の受け付けはすぐ変わります）。</div>
+      <div id="permNote"></div>
+      <div id="permBody"><div class="empty">読み込み中…</div></div>
+      <div id="permResult" style="margin-top:10px"></div>
+      <button type="button" class="btn-primary" id="permSaveBtn" onclick="App.permSave()" style="margin-top:12px" disabled>保存</button>
+      <button type="button" class="btn-ghost" onclick="App.loadPerm()" style="margin-top:8px">↻ 読み直す（保存していない変更は消えます）</button>
     </div>
   </div>
 
@@ -1897,6 +1941,7 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
   <button type="button" data-tab="reportadmin" id="navReportAdmin" onclick="App.switchTab('reportadmin')" style="display:none"><span class="ic">📊</span>報告管理</button>
   <button type="button" data-tab="shiftadmin" id="navShiftAdmin" onclick="App.switchTab('shiftadmin')" style="display:none"><span class="ic">🗂️</span><span class="nl-l">シフト管理</span><span class="nl-s">シフト</span></button>
   <button type="button" data-tab="overtime" id="navOvertime" onclick="App.switchTab('overtime')" style="display:none"><span class="ic">⏰</span>勤務調整</button>
+  <button type="button" data-tab="perm" id="navPerm" onclick="App.switchTab('perm')" style="display:none"><span class="ic">🔐</span><span class="nl-l">権限管理</span><span class="nl-s">権限</span></button>
 </nav>
 
 <script>
@@ -2062,7 +2107,8 @@ var App = (function() {
     listOtherEvents: true,          // handleListOtherEvents: 拠点カレンダーの予定を読むだけ（失敗は Logger.log のみ）
     overtimeBoard: true,            // handleOvertimeBoard: 残業シート・名簿を読むだけ
     overtimeDays: true,             // handleOvertimeDays: 割当・シフト・報告・残業を読むだけ
-    unlockRegistration: true        // handleUnlockRegistration: 合言葉を照らし合わせて名簿の候補を返すだけ（記録しない）
+    unlockRegistration: true,       // handleUnlockRegistration: 合言葉を照らし合わせて名簿の候補を返すだけ（記録しない）
+    permList: true                  // handlePermList: 権限の表と名簿を読むだけ（🔐 権限管理・2026-12-16）
   };
 
   /** その action を取り直してよいか（許可リストにあるものだけ） */
@@ -2831,7 +2877,9 @@ var App = (function() {
     state.isAdmin = !!res.isAdmin;
     // canReport: サーバが返さない旧デプロイでは undefined → 従来どおり全員報告可(true)に倒す
     state.canReport = (res.canReport === undefined) ? true : !!res.canReport;
-    state.canOvertime = !!res.canOvertime;   // ⏰残業タブの出し分け（__設定__ OVERTIME_ADMINS）
+    state.canOvertime = !!res.canOvertime;   // ⏰勤務調整タブ（古いサーバ用。新しいサーバは perms で中を出し分ける）
+    state.perms = permsFromRes(res);         // ★権限管理（2026-12-16）: 使える区分 {ban:true,…}
+    state.canManagePerms = !!res.canManagePerms;
     state.canApproveReports = !!res.canApproveReports;   // ★配布報告を承認できる人（2026-12-15・残業と同じ人）
     state.canAddStaff = !!res.canAddStaff;   // ★［スタッフを追加］は北山さんだけ（2026-12-15）
     state.staffAddWho = String(res.staffAddWho || '');
@@ -2882,15 +2930,18 @@ var App = (function() {
     $('navReport').style.display = state.canReport ? '' : 'none';
     $('navHistory').style.display = state.canReport ? '' : 'none';
     $('navShift').style.display = (!state.isAdmin) ? '' : 'none';
-    $('navRegister').style.display = state.isAdmin ? '' : 'none';
-    $('navStaff').style.display = state.isAdmin ? '' : 'none';
-    $('navReportAdmin').style.display = state.isAdmin ? '' : 'none';   // 📊 報告管理（2026-11-01）
-    $('navShiftAdmin').style.display = state.isAdmin ? '' : 'none';
-    // ⏰残業＝__設定__ OVERTIME_ADMINS に書かれた人だけ（管理者でも書かれていなければ出さない）
-    $('navOvertime').style.display = state.canOvertime ? '' : 'none';
-    // 配布禁止=配布員(報告する非管理者)／配布禁止管理=管理者（管理者(配布者)は管理タブに自分の当日も同居）
-    $('navBan').style.display = (state.canReport && !state.isAdmin) ? '' : 'none';
-    $('navBanAdmin').style.display = state.isAdmin ? '' : 'none';
+    // ★管理者のタブは権限管理の区分で出し分ける（2026-12-16）。区分の無い操作はサーバも断る
+    $('navRegister').style.display = (can('assignNew') || can('assignEdit') || can('other')) ? '' : 'none';
+    $('navStaff').style.display = (can('staffAdd') || can('staffLink')) ? '' : 'none';
+    $('navReportAdmin').style.display = (can('report') || can('approve')) ? '' : 'none';   // 📊 報告管理（2026-11-01）
+    $('navShiftAdmin').style.display = can('shift') ? '' : 'none';
+    $('navOvertime').style.display = (can('overtime') || can('shiftChange')) ? '' : 'none';   // ⏰ 勤務調整
+    // 配布禁止=配布員(報告する非管理者)／配布禁止管理=管理者（管理者(配布者)は管理タブに自分の当日も同居）。
+    //   ★配布禁止管理の権限が無い管理者(配布者)は、配布員と同じ「配布禁止」タブで自分の当日を見る
+    $('navBan').style.display = (state.canReport && !can('ban')) ? '' : 'none';
+    $('navBanAdmin').style.display = can('ban') ? '' : 'none';
+    $('navPerm').style.display = state.canManagePerms ? '' : 'none';   // 🔐 権限管理（北山さんだけ）
+    applyPermUi();
     applyManualButtons(state.isAdmin);   // 右上のマニュアル: 管理者は2つ（2026-11-15）
     // タブが多い管理者(配布者)=6個はラベルを詰めて1行に収める
     var navBtns = document.querySelectorAll('#bottomNav button');
@@ -2904,6 +2955,160 @@ var App = (function() {
     // ★配布報告が届いたお知らせ（承認する人だけ・開いたときと、開いている間は1分ごと・2026-12-15）
     if (state.canApproveReports) apPingStart(); else apPingStop();
     return true;
+  }
+
+  // ─── 🔐 権限管理（2026-12-16 社長依頼「権限管理メニュー」） ───
+  //   管理者ごとに使える業務（11区分）はサーバが決めて whoami/bootstrap の perms で届く。画面はタブ・ボタンを出し分けるだけ
+  //   （区分の無い操作はサーバも E_AUTH_NO_PERM で断る）。権限管理の画面を開けるのは北山さんだけ（canManagePerms）。
+  var PERM_KEYS_UI = ['ban', 'assignNew', 'assignEdit', 'other', 'staffAdd', 'staffLink', 'report', 'approve', 'shift', 'shiftChange', 'overtime'];
+  /** サーバの返事 → 使える区分。古いサーバ（perms が無い）は今までの決まりに読み替える。管理者でなければ全部 false */
+  function permsFromRes(res) {
+    var p = {}, admin = !!(res && res.isAdmin);
+    var got = (res && res.perms && typeof res.perms === 'object') ? res.perms : null;
+    PERM_KEYS_UI.forEach(function(k) { p[k] = admin && (got ? got[k] === true : true); });
+    if (!got && admin) {
+      p.staffAdd = !!res.canAddStaff;
+      p.approve = !!res.canApproveReports;
+      p.shiftChange = p.overtime = !!res.canOvertime;
+    }
+    return p;
+  }
+  /** その区分が使えるか（ログイン情報がまだ無いあいだは管理者かどうかだけで見る＝隠しすぎない。断るのはサーバ） */
+  function can(k) {
+    if (!state.perms) return !!state.isAdmin;
+    return state.perms[k] === true;
+  }
+  /** 区分に合わせて、タブの中のボタン・案内を出し分ける（applyWhoami から） */
+  function applyPermUi() {
+    var b = document.body;
+    if (b && b.classList) {
+      b.classList.toggle('perm-noAssignEdit', !!state.isAdmin && !can('assignEdit'));
+      b.classList.toggle('perm-noStaffLink', !!state.isAdmin && !can('staffLink'));
+    }
+    var any = state.canManagePerms || PERM_KEYS_UI.some(function(k) { return can(k); });
+    var card = $('noPermCard');
+    if (!card) return;
+    var show = !!state.isAdmin && !state.canReport && !any;
+    card.classList.toggle('hidden', !show);
+    var t = $('noPermText');
+    if (t && show) t.innerHTML = '管理者の業務は、権限管理で任された分だけ使えます。今は任された業務がありません。<br>' +
+      '必要なときは<b>' + esc(state.staffAddWho || '北山さん') + '</b>に頼んでください。';
+  }
+  /** 🔐 権限管理を開く（北山さんだけ） */
+  function loadPerm() {
+    var body = $('permBody');
+    state.permData = null; state.permEdit = null;
+    $('permResult').innerHTML = ''; $('permNote').innerHTML = '';
+    permSaveBtnState();
+    if (!state.canManagePerms) { body.innerHTML = '<div class="empty">権限管理は決められた管理者だけが使えます。</div>'; return; }
+    body.innerHTML = '<div class="empty">読み込み中…</div>';
+    var seq = state.permSeq = (state.permSeq || 0) + 1;
+    api({ action: 'permList' }).then(function(res) {
+      if (seq !== state.permSeq) return;
+      if (!res || !res.ok) { body.innerHTML = errHtml(res || {}, '読み込めませんでした'); return; }
+      permApply(res);
+    }).catch(function(e) {
+      if (seq === state.permSeq) body.innerHTML = '<div class="empty">接続できません: ' + esc(e.message) + '</div>';
+    });
+  }
+  function permApply(res) {
+    state.permData = res;
+    state.permEdit = {};
+    (res.rows || []).forEach(function(r) { state.permEdit[r.staffId] = Object.assign({}, r.perms); });
+    var on = $('permOwnerName'); if (on) on.textContent = res.ownerName || '北山さん';
+    var note = '';
+    if (!res.readable) {
+      note = '<div class="msg msg-warn">権限の表が読めませんでした。今はこれまでの決まりで動いています。少し待ってから［↻ 読み直す］を押してください。</div>';
+    } else if (!res.saved) {
+      note = '<div class="msg">まだ一度も保存していません。今の表は、<b>これまでの決まりをそのまま写したもの</b>です' +
+        '（配布報告の承認・シフト変更の申請・残業＝決められた管理者、スタッフの追加＝' + esc(res.ownerName || '北山さん') + '）。' +
+        '［保存］を押すと、これからは<b>この表で</b>決まるようになります。</div>';
+    }
+    $('permNote').innerHTML = note;
+    permRender();
+  }
+  /** 保存していない変更がある人の数（北山さんの行は数えない） */
+  function permDirtyCount() {
+    var d = state.permData, e = state.permEdit, n = 0;
+    if (!d || !e) return 0;
+    (d.rows || []).forEach(function(r) {
+      if (!r.owner && PERM_KEYS_UI.some(function(k) { return !!r.perms[k] !== !!(e[r.staffId] || {})[k]; })) n++;
+    });
+    return n;
+  }
+  function permSaveBtnState() {
+    var b = $('permSaveBtn'); if (!b) return;
+    var n = permDirtyCount(), d = state.permData;
+    b.disabled = !d || !d.readable || (n === 0 && !!d.saved);   // 一度も保存していなければ、変えなくても保存できる（表に一本化する）
+    b.textContent = n ? '保存（' + n + '人の変更）' : '保存';
+  }
+  function permRender() {
+    var d = state.permData, e = state.permEdit;
+    if (!d || !e) return;
+    var keys = d.keys || [], rows = d.rows || [];
+    if (!rows.length) { $('permBody').innerHTML = '<div class="empty">管理者がいません。</div>'; permSaveBtnState(); return; }
+    var nameCell = function(r) {
+      return '<b>' + esc(r.name) + '</b>' + (r.owner ? '<span class="perm-badge">固定</span>' : '') + (r.isNew ? '<span class="perm-badge">新</span>' : '') +
+        '<div class="perm-hint">' + esc(r.staffId) + '・' + esc(r.role || '管理者') + (r.homeArea ? '・' + esc(r.homeArea) : '') + '</div>';
+    };
+    var box = function(r, k) {
+      var on = !!(e[r.staffId] || {})[k.key];
+      return '<input type="checkbox"' + (on ? ' checked' : '') + (r.owner ? ' disabled' : '') +
+        ' aria-label="' + esc(r.name + '：' + k.label) + '"' +
+        ' onchange="App.permToggle(' + jsStr(r.staffId) + ',' + jsStr(k.key) + ',this.checked)">';
+    };
+    var chg = function(r, k) { return !r.owner && !!r.perms[k.key] !== !!(e[r.staffId] || {})[k.key]; };
+    var pc = '<div class="perm-pc perm-wrap"><table class="perm-tbl"><thead><tr><th class="perm-nm">管理者</th>' +
+      keys.map(function(k) { return '<th class="perm-k" title="' + esc(k.hint || '') + '">' + esc(k.label) + '</th>'; }).join('') +
+      '</tr></thead><tbody>' +
+      rows.map(function(r) {
+        return '<tr' + (r.owner ? ' class="perm-owner"' : '') + '><td class="perm-nm">' + nameCell(r) + '</td>' +
+          keys.map(function(k) { return '<td' + (chg(r, k) ? ' class="perm-chg"' : '') + '>' + box(r, k) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table>' +
+      '<div class="perm-hint" style="margin-top:6px">見出しにマウスを乗せると、その区分でできることが出ます。黄色＝まだ保存していない変更。</div></div>';
+    var sp = '<div class="perm-sp">' + rows.map(function(r) {
+      return '<div class="perm-card"><div>' + nameCell(r) + '</div>' +
+        keys.map(function(k) {
+          return '<label class="perm-row' + (chg(r, k) ? ' perm-chg' : '') + '">' + box(r, k) +
+            '<span>' + esc(k.label) + '<br><span class="perm-hint">' + esc(k.hint || '') + '</span></span></label>';
+        }).join('') + '</div>';
+    }).join('') + '</div>';
+    $('permBody').innerHTML = pc + sp;
+    permSaveBtnState();
+  }
+  function permToggle(staffId, key, on) {
+    var e = state.permEdit;
+    if (!e || !e[staffId] || PERM_KEYS_UI.indexOf(key) < 0) return;
+    e[staffId][key] = !!on;
+    $('permResult').innerHTML = '';
+    permRender();
+  }
+  function permSave(ok) {
+    var d = state.permData, e = state.permEdit;
+    if (!d || !e || !d.readable) return;
+    var n = permDirtyCount();
+    if (n === 0 && d.saved) return;
+    if (ok !== true) {
+      return uiConfirm(n
+        ? n + '人の権限を変えて保存しますか？\n保存すると、その管理者が使える業務がこの表のとおりになります。'
+        : 'この表のとおりに保存しますか？\n保存すると、これからはこの表で権限が決まります（今までの決まりは使わなくなります）。',
+        { ok: '保存する' }, function() { permSave(true); });
+    }
+    var rows = (d.rows || []).filter(function(r) { return !r.owner; }).map(function(r) {
+      return { staffId: r.staffId, perms: Object.assign({}, e[r.staffId]) };
+    });
+    $('permResult').innerHTML = '<div class="msg">保存中…</div>';
+    api({ action: 'permSave', rows: rows }).then(function(res) {
+      if (!res || !res.ok) {
+        $('permResult').innerHTML = '<div class="msg msg-warn">' + esc((res && (res.message || res.code)) || '保存できませんでした') + '</div>';
+        return;
+      }
+      permApply(res);
+      $('permResult').innerHTML = '<div class="msg msg-ok">保存しました' + (res.changed ? '（' + res.changed + '人の権限を変えました）' : '') +
+        '。変えた管理者の画面は、その人がアプリを開き直したときから変わります。</div>';
+    }).catch(function(e2) {
+      $('permResult').innerHTML = '<div class="msg msg-warn">接続できません: ' + esc(e2.message) + '</div>';
+    });
   }
 
   // ─── PC表示（2026-11-07 社長依頼） ───
@@ -2962,7 +3167,11 @@ var App = (function() {
   // 初期表示タブ: 報告する人=ホーム／報告しない管理者=予定登録
   function defaultTab() {
     if (state.canReport) return 'home';
-    if (state.isAdmin) return 'register';
+    if (state.isAdmin) {   // ★権限管理（2026-12-16）: 出ている管理者のタブの最初（何も無ければアカウント＝案内）
+      var order = [['register', 'navRegister'], ['reportadmin', 'navReportAdmin'], ['staff', 'navStaff'], ['shiftadmin', 'navShiftAdmin'],
+                   ['overtime', 'navOvertime'], ['banadmin', 'navBanAdmin'], ['perm', 'navPerm']];
+      for (var i = 0; i < order.length; i++) { var b = $(order[i][1]); if (b && b.style.display !== 'none') return order[i][0]; }
+    }
     return 'account';
   }
 
@@ -3029,12 +3238,12 @@ var App = (function() {
    */
   var ALL_VIEWS = ['homeView', 'historyView', 'accountView', 'shiftView', 'shiftAdminView',
                    'registerView', 'staffView', 'banView', 'banAdminView', 'overtimeView', 'unregView',
-                   'reportAdminView'];
+                   'reportAdminView', 'permView'];
   /** タブ名 → 画面id（switchTab と、上の ALL_VIEWS の突合に使う） */
   var TAB_VIEWS = { home: 'homeView', history: 'historyView', account: 'accountView',
                     shift: 'shiftView', shiftadmin: 'shiftAdminView', register: 'registerView',
                     staff: 'staffView', ban: 'banView', banadmin: 'banAdminView',
-                    overtime: 'overtimeView', reportadmin: 'reportAdminView' };
+                    overtime: 'overtimeView', reportadmin: 'reportAdminView', perm: 'permView' };
 
   function showOnly(viewId) {
     ALL_VIEWS.forEach(function(v) {
@@ -3066,6 +3275,7 @@ var App = (function() {
     else if (name === 'banadmin') loadBanAdmin();
     else if (name === 'overtime') loadOvertime();
     else if (name === 'reportadmin') loadReportBoard();
+    else if (name === 'perm') loadPerm();
   }
 
   // ─── ホーム: 本日の担当 ───
@@ -5339,12 +5549,12 @@ var App = (function() {
     if (!state.regSel) state.regSel = {};   // staffId → role（配布/送迎/現場指導）
     if (!state.regOrder) state.regOrder = [];
     renderRegSelected();
-    loadRegShiftStaff();   // 内部で renderRegStaff（拠点＋配布日でシフト候補を取得）
+    if (can('assignNew')) loadRegShiftStaff();   // 内部で renderRegStaff（拠点＋配布日でシフト候補を取得）。★新規の権限が無ければ読まない
     // 案件名を打つと配布禁止リストを自動おすすめ（手動調整前のみ）＋市区町村の候補の決め手にも使う（2026-11-27）
     $('regLabel').oninput = function() { regSuggestBanLists(); scheduleTownCheck('new'); };
     regSuggestBanLists();   // 現在の案件名から初期おすすめ（未タッチ時）→ renderRegBanList
     updateRegHh();          // 世帯数の合計・町数一致インジケータ
-    regSubTab('new');   // タブを開くたび「新規登録」側を表示（変更・取消は別サブタブ）
+    regSubTab(regAllowedSubs()[0] || 'new');   // タブを開くたび「新規登録」側を表示（変更・取消は別サブタブ）。★権限が無ければ次のもの
   }
 
   // ①拠点を切り替え＝担当候補を入れ替え。拠点は1つの登録に1つなので選択中スタッフはクリア。
@@ -5938,8 +6148,21 @@ var App = (function() {
   function regToggleShiftAll() { state.regShiftAll = !state.regShiftAll; renderRegStaff(); }
 
   // 予定登録の3画面切替（新規登録 / 登録済みの変更・取消 / その他の予定）
+  /** ★権限管理（2026-12-16）: 予定登録の中で使えるサブタブ（新規＝新規登録／登録済み＝新規か直す・取り消す／その他の予定） */
+  function regAllowedSubs() {
+    var out = [];
+    if (can('assignNew')) out.push('new');
+    if (can('assignNew') || can('assignEdit')) out.push('manage');
+    if (can('other')) out.push('other');
+    return out;
+  }
   function regSubTab(which) {
     var mode = (which === 'manage' || which === 'other') ? which : 'new';
+    var allowed = regAllowedSubs();
+    if (allowed.length && allowed.indexOf(mode) < 0) mode = allowed[0];
+    $('regSubNew').style.display = allowed.indexOf('new') >= 0 ? '' : 'none';
+    $('regSubManage').style.display = allowed.indexOf('manage') >= 0 ? '' : 'none';
+    $('regSubOther').style.display = allowed.indexOf('other') >= 0 ? '' : 'none';
     $('regNewPane').style.display = mode === 'new' ? '' : 'none';
     $('regManagePane').style.display = mode === 'manage' ? '' : 'none';
     $('regOtherPane').style.display = mode === 'other' ? '' : 'none';
@@ -7208,7 +7431,9 @@ var App = (function() {
 
   // ─── スタッフ登録（管理者） ───
   function loadStaff() {
-    loadPendingAmends();   // 承認待ちの修正報告も同時に読む
+    // ★前に出された修正の申請は「配布報告を承認」の人だけ（2026-12-16 権限管理）
+    var pac = $('pendingAmendCard'); if (pac) pac.style.display = can('approve') ? '' : 'none';
+    if (can('approve')) loadPendingAmends();   // 承認待ちの修正報告も同時に読む
     renderLinkStaffForm(); // 🔗 Googleを使わないスタッフの追加（拠点の選択肢）
     $('stRoster').innerHTML = '<div class="empty">読み込み中…</div>';
     api({ action: 'listStaff' }).then(function(res) {
@@ -7464,7 +7689,11 @@ var App = (function() {
   }
 
   function loadOvertime() {
-    loadShiftChangeBoard();   // 同じタブの上段＝シフト変更の申請（承認できる人は同じ）
+    // ★権限管理（2026-12-16）: 上段＝「シフト変更の申請を承認」／下段＝「残業」。権限の無い方は出さない・読まない
+    var scc = $('scAdminCard'); if (scc) scc.style.display = can('shiftChange') ? '' : 'none';
+    var otp = $('otPane'); if (otp) otp.style.display = can('overtime') ? '' : 'none';
+    if (can('shiftChange')) loadShiftChangeBoard();   // 同じタブの上段＝シフト変更の申請
+    if (!can('overtime')) return;
     $('otList').innerHTML = '<div class="empty">読み込み中…</div>';
     var month = state.otMonth || todayIso().slice(0, 7);
     $('otMonthLabel').textContent = otMonthLabel(month);
@@ -7672,7 +7901,7 @@ var App = (function() {
   function rbState() {
     if (!state.rb) {
       var home = state.staff && REG_BASES.indexOf(state.staff.homeArea) >= 0 ? state.staff.homeArea : '';
-      state.rb = { base: home, month: jstNow().date.slice(0, 7), mode: 'matrix', data: null, open: {}, sel: null, seq: 0 };
+      state.rb = { base: home, month: jstNow().date.slice(0, 7), mode: can('report') ? 'matrix' : 'approval', data: null, open: {}, sel: null, seq: 0 };
     }
     return state.rb;
   }
@@ -7687,6 +7916,7 @@ var App = (function() {
 
   function loadReportBoard() {
     var rb = rbState();
+    if (!can('report')) rb.mode = 'approval';   // ★権限管理（2026-12-16）: 「報告管理を見る」が無ければ承認待ちだけ
     if (rb.mode === 'absent') { loadAbsentBoard(); return; }   // 当日欠勤の表は別に読む（［↻ 更新］もここを通る）
     if (rb.mode === 'approval') { loadApprovals(); return; }   // ★承認待ち（2026-12-15）も別に読む
     var seq = ++rb.seq;   // 遅れて届いた古い応答は捨てる（拠点や月を続けて押したとき）
@@ -7719,6 +7949,7 @@ var App = (function() {
     $('rbModeStaff').classList.toggle('on', rb.mode === 'staff');
     $('rbModeAbsent').classList.toggle('on', rb.mode === 'absent');
     if ($('rbModeApproval')) $('rbModeApproval').classList.toggle('on', rb.mode === 'approval');
+    ['rbModeMatrix', 'rbModeStaff', 'rbModeAbsent'].forEach(function(id) { $(id).style.display = can('report') ? '' : 'none'; });   // ★権限管理（2026-12-16）
     // 当日欠勤は直近12か月をまとめて出す／承認待ちは月に関係なく全部出す＝月の切替は無い
     $('rbMonthBar').style.display = (rb.mode === 'absent' || rb.mode === 'approval') ? 'none' : '';
   }
@@ -7738,6 +7969,7 @@ var App = (function() {
   }
   function rbMonth(d) { var rb = rbState(); rb.month = rbShiftYm(rb.month, d); loadReportBoard(); }
   function rbMode(m) {
+    if (!can('report')) m = 'approval';   // ★「報告管理を見る」が無ければ承認待ちだけ（2026-12-16）
     var rb = rbState(), was = rb.mode;
     rb.mode = m; rbRenderControls();
     if (m === 'absent') { rb.seq++; rb.data = null; loadAbsentBoard(); return; }   // 開くたびに読み直す（読み込み中の報告の表は捨てる＝戻ったら読み直す）
@@ -8473,7 +8705,7 @@ var App = (function() {
           '<div class="store" style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
             '<span>' + esc(s.name) + '</span>' + badge + '</div>' +
           '<div class="meta">' + esc(s.staffId) + ' ／ ' + mail + '</div>' +
-          '<div style="display:flex;gap:8px;margin-top:8px;align-items:center">' +
+          '<div class="st-perm" style="display:flex;gap:8px;margin-top:8px;align-items:center">' +
             '<span class="footer-note" style="white-space:nowrap">権限</span>' +
             '<select id="rp_' + esc(s.staffId) + '" style="width:auto;max-width:60%">' + opts + '</select>' +
             '<button type="button" class="btn-ghost" style="width:auto;padding:8px 16px;white-space:nowrap" onclick="App.changeStaffPerm(\'' + esc(s.staffId) + '\')">変更</button>' +
@@ -8488,12 +8720,12 @@ var App = (function() {
     var id = esc(s.staffId);
     var btn = 'class="btn-ghost" style="width:auto;padding:6px 12px;white-space:nowrap;font-size:13px"';
     if (!s.link) {
-      return '<div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">' +
+      return '<div class="st-link" style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">' +
         '<span class="footer-note">🔗 専用リンク: なし' + (s.email ? '（Googleでも入れます）' : '') + '</span>' +
         '<button type="button" ' + btn + ' onclick="App.issueStaffLink(\'' + id + '\')">🔗 リンクを発行</button></div>';
     }
     var seen = s.linkSeen ? ('最後に使った日時 ' + fmtLinkSeen(s.linkSeen)) : 'まだ使われていません';
-    return '<div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">' +
+    return '<div class="st-link" style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">' +
       '<span class="footer-note">🔗 専用リンク: 発行済み（' + esc(seen) + '）</span>' +
       '<button type="button" ' + btn + ' onclick="App.issueStaffLink(\'' + id + '\')">発行し直す</button>' +
       '<button type="button" ' + btn + ' onclick="App.revokeStaffLink(\'' + id + '\')">止める</button></div>';
@@ -8628,8 +8860,9 @@ var App = (function() {
     var who = state.staffAddWho || '決められた管理者';
     wrap.classList.toggle('hidden', !state.canAddStaff);
     lock.classList.toggle('hidden', !!state.canAddStaff);
-    lock.innerHTML = 'スタッフの追加は<b>' + esc(who) + 'だけ</b>が行えます。新しいスタッフを登録したいときは、' + esc(who) + 'に頼んでください。<br>' +
-      'すでに登録済みのアルバイトの専用リンクの発行や権限の変更は、下の一覧で今までどおりできます。';
+    // ★2026-12-16 権限管理: 追加できる人は権限管理の「スタッフを追加」で決まる（決めるのは 北山さん）
+    lock.innerHTML = 'スタッフを追加する<b>権限がありません</b>。新しいスタッフを登録したいときは、' + esc(who) + 'に頼んでください。' +
+      (can('staffLink') ? '<br>すでに登録済みのアルバイトの専用リンクの発行や権限の変更は、下の一覧でできます。' : '');
   }
 
   function addLinkStaff(forceNew, ok) {
@@ -10653,6 +10886,7 @@ var App = (function() {
     apApprove: apApprove, apEditStart: apEditStart, apEditSave: apEditSave, apEditSum: apEditSum,
     apReturnStart: apReturnStart, apReturnSave: apReturnSave, apCancel: apCancel,
     rbUnapStart: rbUnapStart, rbUnapCancel: rbUnapCancel, rbUnapSave: rbUnapSave,
+    loadPerm: loadPerm, permToggle: permToggle, permSave: permSave,   // ★🔐 権限管理（2026-12-16）
     openShiftForm: openShiftForm, closeShiftForm: closeShiftForm, toggleShiftDay: toggleShiftDay,
     submitShiftCycle: submitShiftCycle, pickMyColor: pickMyColor, toggleColorPalette: toggleColorPalette,
     updateCph: updateCph,   // ★配布時間の欄（時間・分）から呼ぶ（2026-09-11）

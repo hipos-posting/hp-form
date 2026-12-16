@@ -3073,8 +3073,33 @@ var App = (function() {
             '<span>' + esc(k.label) + '<br><span class="perm-hint">' + esc(k.hint || '') + '</span></span></label>';
         }).join('') + '</div>';
     }).join('') + '</div>';
-    $('permBody').innerHTML = pc + sp;
+    // ★描き直しても、表の横の位置と押したチェックを保つ（2026-12-16 点検: 押すたびに左端へ戻っていた）
+    var body = $('permBody'), keep = permViewKeep(body);
+    body.innerHTML = pc + sp;
+    permViewRestore(body, keep);
     permSaveBtnState();
+  }
+  function permViewKeep(body) {
+    var k = { left: 0, label: null };
+    try {
+      var w = body.querySelector && body.querySelector('.perm-wrap');
+      if (w) k.left = w.scrollLeft || 0;
+      var ae = document.activeElement;
+      if (ae && ae.getAttribute && body.contains && body.contains(ae)) k.label = ae.getAttribute('aria-label');
+    } catch (e) { /* 保てなくても表は出る */ }
+    return k;
+  }
+  function permViewRestore(body, k) {
+    try {
+      var w = body.querySelector && body.querySelector('.perm-wrap');
+      if (w && k.left) w.scrollLeft = k.left;
+      if (k.label) {
+        var boxes = body.querySelectorAll('input[type=checkbox]');
+        for (var i = 0; i < boxes.length; i++) {
+          if (boxes[i].getAttribute('aria-label') === k.label && boxes[i].offsetParent !== null) { boxes[i].focus(); break; }
+        }
+      }
+    } catch (e) { /* 保てなくても表は出る */ }
   }
   function permToggle(staffId, key, on) {
     var e = state.permEdit;
@@ -3275,7 +3300,7 @@ var App = (function() {
     else if (name === 'banadmin') loadBanAdmin();
     else if (name === 'overtime') loadOvertime();
     else if (name === 'reportadmin') loadReportBoard();
-    else if (name === 'perm') loadPerm();
+    else if (name === 'perm') { if (permDirtyCount() > 0) permRender(); else loadPerm(); }   // ★保存していない変更があれば残す（2026-12-16 点検）
   }
 
   // ─── ホーム: 本日の担当 ───
@@ -3331,11 +3356,11 @@ var App = (function() {
     var card = $('homeBanCard');
     var total = (summary && summary.total) || 0;
     var unchecked = (summary && summary.unchecked) || 0;
-    var dot = $(state.isAdmin ? 'navBanAdminDot' : 'navBanDot');   // 見えているタブのドットを点灯（配布員=配布禁止／管理者=配布禁止管理）
+    var dot = $(can('ban') ? 'navBanAdminDot' : 'navBanDot');   // 見えているタブのドットを点灯（配布員=配布禁止／管理者=配布禁止管理・★権限で決める 2026-12-16）
     if (dot) dot.classList.toggle('hidden', !(unchecked > 0));   // 未確認あり=赤ドット
     if (total <= 0) { card.classList.add('hidden'); return; }
     card.classList.remove('hidden');
-    var tabName = state.isAdmin ? '配布禁止管理' : '配布禁止';
+    var tabName = can('ban') ? '配布禁止管理' : '配布禁止';
     var team = !!(summary && summary.team);   // 管理者が見ているチーム全体の集計
     if (unchecked > 0) {
       $('homeBanSummary').innerHTML =
@@ -3356,7 +3381,8 @@ var App = (function() {
   }
 
   // ホームの禁止要約から適切な配布禁止タブへ（配布員＝配布禁止／管理者＝配布禁止管理）
-  function gotoBanTab() { switchTab(state.isAdmin ? 'banadmin' : 'ban'); }
+  //   ★権限管理（2026-12-16 点検）: 配布禁止管理の権限が無い管理者(配布者)は、配布員と同じ配布禁止タブへ
+  function gotoBanTab() { switchTab(can('ban') ? 'banadmin' : 'ban'); }
 
   // href に入れる前にURLスキームを検証（http/httpsのみ許可・javascript:/data:等を無効化）
   function safeUrl(u) { return /^https?:\/\//i.test(String(u == null ? '' : u)) ? u : '#'; }

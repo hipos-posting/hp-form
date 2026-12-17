@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>車両日報 写真マニュアル</title>
+<!--
+  車両日報の写真マニュアル（2026-12-17 社長依頼で、別のページ car-photo-guide-k7m2 からアプリへ移した）。
+  アプリの［🚗 車両日報報告］→［📖 マニュアル］で重ねて開く。報告（走行距離・チェック・写真の送信）はアプリの［📝 報告する］。
+  写真は frontend/car/ 。文中の「|」は改行してよい区切り（下のスクリプトが <wbr> に変える）。
+-->
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1d2330; --muted:#5d6675; --line:#e2e5ea;
+  --accent:#1f6feb; --accent-soft:#e8f0fe; --ok:#1a7f37; --warn:#9a6700; --warn-soft:#fff4d6;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
+  font-size:17px;line-height:1.7}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 48px;word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+header.hero{margin-top:16px;padding:16px;border-radius:12px;background:#1f6feb;color:#fff}
+header.hero h1{font-size:21px;line-height:1.4;margin:0 0 4px;color:#fff}
+header.hero .sub{font-size:13px;color:rgba(255,255,255,.85);margin:0}
+section{margin-top:28px;scroll-margin-top:12px}
+h2{font-size:20px;margin:0 0 10px}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.small{font-size:14px;color:var(--muted)}
+.flow{counter-reset:f;list-style:none;padding:0;margin:0}
+.flow li{counter-increment:f;position:relative;padding:10px 12px 10px 48px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.flow li::before{content:counter(f);position:absolute;left:12px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;
+  font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.days{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+.day{border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.35;border:2px solid}
+.day .dd{font-size:15px}
+.day .dd b{font-size:24px}
+.day .dn{font-size:15px;font-weight:700}
+.day .dn b{font-size:30px;margin-right:2px}
+.day .dc{font-size:13px;font-weight:700;margin-top:2px}
+.day.d7{background:#fff1e0;border-color:#e8590c;color:#8a3200}
+.day.d21{background:#e8f0fe;border-color:#1f6feb;color:#0b3d91}
+.only7{font-size:14px;font-weight:700;color:#8a3200;background:#fff1e0;border-left:4px solid #e8590c;border-radius:4px;padding:4px 8px;margin:6px 0 0}
+.shot{display:grid;grid-template-columns:42% 1fr;gap:12px;align-items:start}
+.shot img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block;background:#ddd;cursor:zoom-in}
+.shot h3{font-size:17px;line-height:1.4}
+.pt{font-size:15px;margin:6px 0 0;padding-left:1.2em;line-height:1.55}
+.pt li{margin-bottom:3px}
+.carnote{font-size:14px;background:var(--accent-soft);border-radius:6px;padding:4px 8px;margin-top:6px;line-height:1.5}
+.badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.badge{display:inline-flex;align-items:center;height:24px;font-size:13px;font-weight:700;line-height:1;border-radius:6px;padding:0 9px}
+.badge.no{color:#fff;background:var(--ink)}
+.badge.d7{color:#fff;background:#e8590c}
+.note-line{font-size:14px;color:var(--muted);margin:4px 0 0}
+.inspect{margin-top:12px}
+.inspect h3{margin-bottom:6px}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:grid;grid-template-columns:6.2em 1fr;gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:15px;line-height:1.6}
+.chk li b{font-size:15px}
+.marks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}
+.marks span{border:1px solid var(--line);border-radius:8px;padding:3px 4px;font-size:14px;line-height:1.5;text-align:center;white-space:nowrap}
+.marks b{margin-right:4px}
+.steps{margin:0 0 12px;padding-left:1.4em}
+.steps li{margin-bottom:4px}
+.app{background:var(--warn-soft);border-radius:10px;padding:10px 12px;font-size:15px;margin:0 0 10px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
+#lb.open{display:flex}
+#lb img{max-width:100%;max-height:100%;border-radius:6px}
+footer{margin-top:32px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>車両日報の|写真撮影|マニュアル</h1>
+  <p class="sub">毎月|7日〜10日（7日分）・|21日〜24日（21日分）</p>
+</header>
+
+<!-- やること -->
+<section id="intro" style="margin-top:16px">
+  <ol class="flow">
+    <li><b>鍵を|取る</b><br><span class="small">鍵は、|各拠点の|決まった|場所に|あります。</span></li>
+    <li>車の|まわりと|中を|<b>目で見て|点検する</b>|（<a href="#inspect">点検すること</a>）</li>
+    <li>点検しながら|<b>カーチェックシート</b>を|書く|（<a href="#sheet">書き方</a>）</li>
+    <li><b>必ず</b>|下の|<a href="#shots">見本</a>の|順番で、|<b>1台ずつ</b>|撮る</li>
+    <li>アプリの|<b>［📝 報告する］</b>で、|拠点と|車を|選び、|走行距離などを|入れて、|写真を|番号の|欄に|入れて|<b>送信</b>する</li>
+  </ol>
+  <div class="card inspect" id="inspect">
+    <h3>目で見て|点検すること</h3>
+    <ul class="chk">
+      <li><b>車体</b><span>傷・|擦れ・|へこみが|ないか</span></li>
+      <li><b>ガラス</b><span>ひび・|欠けが|ないか|（特に|フロントガラスの|飛び石）</span></li>
+      <li><b>タイヤ</b><span>空気が|減っていないか、|すり減り・|傷が|ないか</span></li>
+      <li><b>ライト・|ミラー</b><span>割れ・|破損が|ないか</span></li>
+      <li><b>ドラレコ</b><span>前を|向いているか、|動いているか、|日時が|合っているか</span></li>
+      <li><b>警告ランプ</b><span>エンジンを|かけたとき、|メーターに|警告ランプが|ついたままに|なっていないか</span></li>
+    </ul>
+  </div>
+  <p class="note-line">新しい|傷・|へこみや|不具合を|見つけたら、|報告の|「新しい傷・へこみ・不具合」で|<b>「あり」</b>を|選び、|<b>どこに|何があるか</b>を|書いて、|<b>その場所の|写真</b>も|入れてください。</p>
+</section>
+
+<!-- アプリで入れること -->
+<section id="input">
+  <h2>アプリで|入れること</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><b>走行距離</b>：|メーター|（8枚目）の|数字。|前回より|少ないと|送れません。|前回から|<b>3,000km以上</b>|増えたときは、|確かめのため|<b>もう一度</b>|同じ数字を|入れます</li>
+      <li><b>ドラレコ</b>：|動いている／|動いていない／|付いていない|から|選ぶ。|付いていない|車は、|ドラレコの|写真は|いりません</li>
+      <li><b>オイル交換の|ステッカー</b>：|「次回交換」の|数字が|前と|同じなら|「変わっていない」。|新しい|ステッカーに|なっていたら|「変わった」を|選び、|<b>次回交換の|数字</b>と|<b>交換日</b>を|入れる</li>
+      <li><b>車検日</b>：|ふだんは|「変わっていない」。|車検を|受けて|新しく|なったときだけ|「変わった」を|選んで|日付を|入れる</li>
+      <li><b>目で見て|点検</b>：|6つ|全部に|チェック</li>
+      <li><b>写真</b>：|番号の|欄に|入れる。|［まとめて選ぶ］は、|撮った順に|空いている|欄へ|入ります。|入ったら、|写真と|欄が|合っているか|見てください</li>
+    </ol>
+    <p class="app">送信の|前に|「前回 → 今回」が|出ます。|数字が|合っているか|確かめてから|送ってください。|送ったあとも、|<b>その回の|うちは</b>|自分で|直せます|（10日・24日まで）。</p>
+  </div>
+</section>
+
+<!-- 見本 -->
+<section id="shots">
+  <h2>撮る写真|（見本：VOXY）</h2>
+  <div class="days">
+    <div class="day d7"><span class="dd">毎月 <b>7日</b>分</span><span class="dn"><b>12</b>枚</span><span class="dc">クーラント液あり</span></div>
+    <div class="day d21"><span class="dd">毎月 <b>21日</b>分</span><span class="dn"><b>11</b>枚</span><span class="dc">クーラント液なし</span></div>
+  </div>
+  <p class="small">1台あたりの|枚数です。|ドラレコが|ない車は、|ドラレコの|写真が|ないので|1枚|少なく|なります。|新しい|傷が|あるときは、|その場所の|写真が|増えます。|写真を|押すと|大きく|見られます。</p>
+  <div id="shotList"></div>
+</section>
+
+<!-- カーチェックシートの書き方 -->
+<section id="sheet">
+  <h2>カーチェック|シートの|書き方</h2>
+  <p>用紙は|<b>車の|中に</b>|置いてあります。|1台に|1枚|書きます。|書いたら|<b>最後の|写真として|撮ります。</b></p>
+  <div class="card">
+    <img src="car/checksheet.jpg" alt="カーチェックシートの記入例" loading="lazy" data-zoom style="display:block;width:70%;max-width:300px;margin:0 auto 10px;border-radius:8px;cursor:zoom-in">
+    <p class="small" style="text-align:center">記入例|（押すと|大きく|見られます）</p>
+    <ol class="steps">
+      <li><b>記入日</b>：|今日の|日付</li>
+      <li><b>引き渡し者・|受け渡し者</b>：|記入例のように|書く|（例：関西ポス）</li>
+      <li><b>ナンバー</b>：|車の|ナンバープレートの|とおりに|書く|（例：京都|503|と|27-59）</li>
+      <li><b>右上の|「交換時のみ|記載必須」</b>：|業者さんとの|車の|交換の|ときだけ|書く欄です。|ふだんは|記入例のように|<b>斜線</b>を|引きます</li>
+      <li><b>現在走行距離</b>：|メーター|（8枚目）の|走行距離の|数字</li>
+      <li><b>次回オイル交換距離</b>：|オイル交換の|ステッカー|（10枚目）の|次回交換の|数字<br><span class="small">現在走行距離との|差が|<b>100km以内</b>なら|オイル交換が|必要です。|拠点の|担当者に|伝えてください。</span></li>
+      <li><b>傷</b>：|車の|絵の|その場所に、|下の|記号で|書く<br><span class="small"><b>前回の|シートの|傷も、|毎回|すべて|書き写します。</b>|そのうえで、|今回|見つけた|新しい|傷を|書き足します。</span></li>
+      <li><b>その他備考欄</b>：|気づいた|ことが|あれば|書く|（なければ|空欄）</li>
+    </ol>
+    <h3>傷の|記号</h3>
+    <div class="marks">
+      <span><b>○</b>擦り傷</span><span><b>△</b>へこみ</span><span><b>S</b>サビ</span>
+      <span><b>◆</b>塗装はげ</span><span><b>×</b>破損</span><span><b>T</b>飛び石</span>
+    </div>
+    <p class="note-line"><b>新しく|ついた|傷</b>は、|記号の|下に|<b>二重線</b>を|引きます。|あわせて、|アプリの|報告でも|「あり」を|選んで、|場所と|写真を|入れてください。</p>
+  </div>
+</section>
+
+<!-- 困ったとき -->
+<section id="trouble">
+  <h2>困ったとき</h2>
+  <div class="card">
+    <h3>車がない|（使っている・|出ている）</h3>
+    <ol class="steps">
+      <li><b>TimeTree|（タイムツリー）</b>で|予定を|見るか、|社員に|聞いて、|その車の|予定を|確認する</li>
+      <li>使用中などの|ときは、|その車は|<b>次の日に|回す</b>|（送れるのは|10日・|24日まで）</li>
+      <li>そのことを、|LINE WORKSで|拠点の|担当者に|連絡する</li>
+    </ol>
+    <h3>写真が|送れない</h3>
+    <p>電波の|よいところで、|もう一度|<b>［確かめて送信する］</b>を|押してください。|送れた|写真は|送り直さず、|続きから|送ります。|それでも|だめなときは、|画面に|出た|<b>理由</b>を|拠点の|担当者に|伝えてください。</p>
+    <h3>分からない|ことがある</h3>
+    <p style="margin:0">拠点の|担当者に|聞いてください。</p>
+  </div>
+</section>
+
+<footer>車両日報|写真撮影|マニュアル</footer>
+</div>
+
+<div id="lb" role="dialog" aria-label="写真の拡大"><img alt=""></div>
+
+<script>
+(function(){
+  function el(id){ return document.getElementById(id); }
+  /* 文中の「|」は改行してよい区切り。<wbr> に変える（画面の幅に合わせて文節で改行される） */
+  function W(s){ return String(s).replace(/\|/g,"<wbr>"); }
+
+  /* ---------- 見本（VOXY）。番号はアプリの写真の欄と同じ ---------- */
+  var SHOTS=[
+    {no:"01",img:"voxy_01.jpg",t:"前方",               p:["車の|正面から","車全体と|<b>ナンバー</b>が|入るように"]},
+    {no:"02",img:"voxy_02.jpg",t:"フロントガラス",      p:["近づいて|<b>アップ</b>で","ひびや|欠けが|分かるように","ガラス全体が|入るように"]},
+    {no:"03",img:"voxy_03.jpg",t:"右前方|（運転席側）", p:["運転席側の|<b>前半分</b>","前の|タイヤが|入るように"]},
+    {no:"04",img:"voxy_04.jpg",t:"右後方|（運転席側）", p:["運転席側の|<b>後ろ半分</b>","後ろの|タイヤが|入るように"]},
+    {no:"05",img:"voxy_05.jpg",t:"左前方|（助手席側）", p:["助手席側の|<b>前半分</b>","前の|タイヤが|入るように"]},
+    {no:"06",img:"voxy_06.jpg",t:"左後方|（助手席側）", p:["助手席側の|<b>後ろ半分</b>","後ろの|タイヤが|入るように"]},
+    {no:"07",img:"voxy_07.jpg",t:"後方",               p:["車の|真後ろから","車全体と|<b>ナンバー</b>が|入るように"]},
+    {no:"08",img:"voxy_08.jpg",t:"メーター",            p:["<b>エンジンを|かけてから</b>|撮る","<b>走行距離</b>|（ODOなど）の|数字が|はっきり|読めるように","光が|反射しないように|角度を|変える"]},
+    {no:"09",img:"voxy_09.jpg",t:"ドラレコ",            p:["画面に|<b>日付と|時間</b>が|映るように","画面が|消えていたら、|ボタンを|押して|つける","日付や|時間が|ずれていたら、|<b>今の日時に|直してから</b>|撮る"],
+     note:"ドラレコが|ない車は|撮りません。"},
+    {no:"10",img:"sticker.jpg",t:"オイル交換の|ステッカー",
+     p:["車に|貼ってある|<b>オイル交換の|ステッカー</b>を|撮る","<b>交換日・|走行距離・|次回交換</b>の|字が|読めるように、|近づいて|まっすぐ|撮る","光が|反射しないように|角度を|変える"]},
+    {no:"11",img:"voxy_10.jpg",t:"クーラント液",         d7:true,
+     p:["ボンネットを|開けたら、|<b>固定のバーで|止めてから</b>|撮る","液の|<b>量</b>と|<b>目盛り</b>が|写るように","暗いときは|フラッシュを|つける","<b>キャップは|開けない。</b>|エンジンの|まわりは|さわらない"],
+     note:"タンクの|場所や形は、|車によって|ちがいます。"},
+    {no:"12",img:"checksheet.jpg",t:"カーチェック|シート",
+     p:["<b>書き終えた</b>|シートを|撮る|（<a href='#sheet'>書き方</a>）","紙の|<b>全体</b>が|入るように、|<b>真上から</b>|撮る","字が|読めるように、|明るい|ところで、|影が|入らないように"],
+     note:"いちばん|最後に|撮ります。"}
+  ];
+  var h="";
+  SHOTS.forEach(function(s){
+    h+="<div class='card shot'><img src='car/"+s.img+"' alt='"+s.t.replace(/\|/g,"")+"の見本' loading='lazy' data-zoom>"
+      +"<div><div class='badges'><span class='badge no'>"+s.no+"</span>"+(s.d7?"<span class='badge d7'>7日だけ</span>":"")+"</div>"
+      +"<h3>"+W(s.t)+"</h3>"
+      +(s.d7?"<p class='only7'>"+W("毎月7日分だけ|撮ります。|21日分は|撮りません。")+"</p>":"")
+      +"<ul class='pt'>"+s.p.map(function(x){return "<li>"+W(x)+"</li>";}).join("")+"</ul>"
+      +(s.note?"<div class='carnote'>"+W(s.note)+"</div>":"")
+      +"</div></div>";
+  });
+  el("shotList").innerHTML=h;
+
+  /* 本文の「|」も <wbr> に */
+  (function(){
+    var tw=document.createTreeWalker(document.querySelector(".wrap"),NodeFilter.SHOW_TEXT), list=[], n;
+    while((n=tw.nextNode())) if(n.nodeValue.indexOf("|")>=0) list.push(n);
+    list.forEach(function(t){
+      var f=document.createDocumentFragment();
+      t.nodeValue.split("|").forEach(function(part,i){ if(i) f.appendChild(document.createElement("wbr")); f.appendChild(document.createTextNode(part)); });
+      t.parentNode.replaceChild(f,t);
+    });
+  })();
+
+  /* 写真を押すと拡大 */
+  var lb=el("lb"), lbi=lb.querySelector("img");
+  document.addEventListener("click",function(e){
+    var im=e.target.closest("img[data-zoom]");
+    if(im){ lbi.src=im.src; lbi.alt=im.alt; lb.classList.add("open"); }
+  });
+  lb.addEventListener("click",function(){ lb.classList.remove("open"); });
+})();
+</script>
+</body>
+</html>

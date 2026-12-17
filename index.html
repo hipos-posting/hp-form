@@ -92,6 +92,44 @@
                    background: #fff; color: var(--c-primary); font-size: 15px; font-weight: 700; cursor: pointer; }
   .install-frame { flex: 1 1 auto; width: 100%; border: 0; }
   .install-modal.hidden, .install-btn.hidden { display: none; }
+  /* ★🚗 車両日報（2026-12-17） */
+  .vh-tabs { flex: 0 0 auto; margin: 0; padding: 10px 12px; background: #f8f9fa; border-bottom: 1px solid var(--c-border); }
+  .vh-tabs .subtab.hidden, .vh-pane.hidden, #vhManual.hidden { display: none; }
+  /* スマホの幅でもタブの名前は1行（「マニュアル」が2行に割れないように） */
+  .vh-tabs .subtab { font-size: 13px; padding: 10px 4px; white-space: nowrap; }
+  .vh-pane { flex: 1 1 auto; overflow: auto; -webkit-overflow-scrolling: touch; padding: 12px; }
+  .vh-pane > div { max-width: 640px; margin-left: auto; margin-right: auto; }
+  .vh-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .vh-car { display: block; width: 100%; text-align: left; background: #fff; border: 2px solid var(--c-border); border-radius: 10px; padding: 10px 12px; margin-top: 8px; cursor: pointer; color: inherit; }
+  .vh-car.on { border-color: var(--c-primary); background: #e8f0fe; }
+  .vh-car:disabled { opacity: .65; cursor: default; }
+  .vh-car-name { display: block; font-size: 16px; font-weight: 700; }
+  .vh-car-plate { display: block; font-size: 13px; color: var(--c-sub); }
+  .vh-st { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--c-sub); }
+  .vh-st.done { color: var(--c-ok); }
+  .vh-st.mine { color: var(--c-primary); }
+  .vh-tag { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 0 6px; background: #fff1e0; color: #8a3200; vertical-align: 2px; }
+  .vh-prev { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .vh-prev th { text-align: left; font-weight: 600; color: var(--c-sub); padding: 6px 4px; width: 9em; white-space: nowrap; border-bottom: 1px dashed var(--c-border); }
+  .vh-prev td { padding: 6px 4px; border-bottom: 1px dashed var(--c-border); font-weight: 700; }
+  /* 2択・3択のボタンは言葉の途中で割らない（「動いていな／い」にならないように） */
+  .vh-choice .subtab { font-size: 14px; padding: 10px 2px; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+  .vh-lbl { display: block; font-weight: 700; font-size: 14px; margin: 16px 0 6px; }
+  .vh-row { display: flex; align-items: center; gap: 6px; }
+  .vh-row input { flex: 1 1 auto; min-width: 0; font-size: 18px; }
+  .vh-unit { flex: none; font-weight: 700; color: var(--c-sub); }
+  .vh-hint { font-size: 13px; color: var(--c-sub); margin-top: 4px; line-height: 1.5; }
+  .vh-hint.bad, .vh-err { color: var(--c-err); font-size: 13px; font-weight: 700; margin-top: 4px; line-height: 1.5; }
+  .vh-ck { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px dashed var(--c-border); font-size: 15px; cursor: pointer; }
+  .vh-ck input { width: 22px; height: 22px; flex: none; margin: 0; }
+  .vh-shot { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--c-border); }
+  .vh-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; background: #eef0f2; flex: none; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--c-sub); }
+  .vh-shot-body { flex: 1 1 auto; min-width: 0; font-size: 14px; }
+  .vh-shot-btn { width: auto; flex: none; padding: 8px 12px; }
+  .vh-ok { color: var(--c-ok); font-weight: 700; font-size: 13px; }
+  .vh-count { font-weight: 700; margin: 10px 0 2px; }
+  .vh-brow { padding: 8px 0; border-bottom: 1px dashed var(--c-border); font-size: 14px; line-height: 1.6; }
+  .vh-brow:last-child { border-bottom: 0; }
   /* ログイン画面のロゴ（文字ありロゴ） */
   .login-logo { text-align: center; margin: 2px 0 18px; }
   .login-logo img { width: 120px; height: 120px; border-radius: 24px; box-shadow: 0 6px 18px rgba(0,0,0,.14); }
@@ -1026,6 +1064,21 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
   <div class="install-bar"><b id="manualTitle">📖 スタッフマニュアル</b><button type="button" class="install-close" onclick="App.closeManual()">閉じる</button></div>
   <iframe id="manualFrame" class="install-frame" title="スタッフマニュアル"></iframe>
 </div>
+<!-- ★🚗 車両日報（2026-12-17 社長依頼）: アプリの中で報告する（配布員も管理者も）。タブ＝報告する／マニュアル（car-manual.html）／
+     報告状況（「報告管理を見る」の管理者）。z-index は確認の窓（90）より下にする（上だと「送信しますか？」が裏に隠れる） -->
+<div id="carModal" class="install-modal hidden" style="z-index:80" role="dialog" aria-modal="true" aria-label="車両日報報告">
+  <div class="install-bar"><b>🚗 車両日報報告</b><button type="button" class="install-close" onclick="App.closeCar()">閉じる</button></div>
+  <div class="subtabs vh-tabs">
+    <button type="button" class="subtab on" id="vhTabForm" onclick="App.vhTab('form')">📝 報告する</button>
+    <button type="button" class="subtab" id="vhTabManual" onclick="App.vhTab('manual')">📖 マニュアル</button>
+    <button type="button" class="subtab hidden" id="vhTabBoard" onclick="App.vhTab('board')">📋 報告状況</button>
+  </div>
+  <div id="vhForm" class="vh-pane"></div>
+  <iframe id="vhManual" class="install-frame hidden" title="車両日報の写真マニュアル"></iframe>
+  <div id="vhBoard" class="vh-pane hidden"></div>
+  <input type="file" id="vhFile" accept="image/*" class="hidden" onchange="App.vhOnFile(this)">
+  <input type="file" id="vhFiles" accept="image/*" multiple class="hidden" onchange="App.vhOnFile(this)">
+</div>
 <!-- ★📅 カレンダー（2026-11-23 社長依頼）: 見るためのGoogleアカウント（E列）の登録と、拠点カレンダーのURL。
      z-index は確認の窓（90）より下にする（上だと「登録しますか？」が裏に隠れる） -->
 <div id="calModal" class="install-modal hidden" style="z-index:80" role="dialog" aria-modal="true" aria-label="カレンダー">
@@ -1053,7 +1106,7 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
   <button type="button" class="btn-ghost hidden" id="popAdminManualBtn" style="margin-top:12px" onclick="App.openManual('admin')">📘 管理者マニュアル</button>
   <button type="button" class="btn-ghost" id="popManualBtn" style="margin-top:12px" onclick="App.openManual()">📖 マニュアルを見る</button>
   <button type="button" class="btn-ghost" id="popCalBtn" style="margin-top:8px" onclick="App.openMyCal()">📅 カレンダーを見る</button>
-  <button type="button" class="btn-ghost" id="popCarBtn" style="margin-top:8px" onclick="App.openManual('car')">🚗 車両日報報告</button>
+  <button type="button" class="btn-ghost" id="popCarBtn" style="margin-top:8px" onclick="App.openCar()">🚗 車両日報報告</button>
   <button type="button" class="btn-ghost hidden" id="popInstallBtn" style="margin-top:8px" onclick="App.openInstallGuide()">📲 アプリ化の手順</button>
   <button type="button" class="btn-ghost" style="margin-top:8px" onclick="App.logout()">ログアウト</button>
 </div>
@@ -1278,7 +1331,7 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
       <button type="button" class="btn-primary hidden" id="accAdminManualBtn" style="margin-top:12px" onclick="App.openManual('admin')">📘 管理者マニュアル</button>
       <button class="btn-primary" id="accManualBtn" style="margin-top:12px" onclick="App.openManual()">📖 マニュアルを見る</button>
       <button type="button" class="btn-ghost" id="accCalBtn" style="margin-top:8px" onclick="App.openMyCal()">📅 カレンダーを見る</button>
-      <button type="button" class="btn-ghost" id="accCarBtn" style="margin-top:8px" onclick="App.openManual('car')">🚗 車両日報報告</button>
+      <button type="button" class="btn-ghost" id="accCarBtn" style="margin-top:8px" onclick="App.openCar()">🚗 車両日報報告</button>
       <button type="button" class="btn-ghost hidden" id="accInstallBtn" style="margin-top:8px" onclick="App.openInstallGuide()">📲 アプリ化の手順</button>
       <button class="btn-ghost" style="margin-top:8px" onclick="App.logout()">ログアウト</button>
     </div>
@@ -2102,6 +2155,9 @@ var App = (function() {
     listPendingRegistrations: true, // handleListPendingRegistrations: 登録申請・未登録の名簿を読むだけ
     listPendingAmends: true,        // handleListPendingAmends: 修正申請・元の明細を読むだけ
     listMyRegistrations: true,      // handleListMyRegistrations: 配布割当・報告・案件台帳を読むだけ
+    vehicleList: true,              // handleVehicleList: 車両管理シートと「車両日報」の記録を読むだけ（2026-12-17）
+    vehicleCheck: true,             // handleVehicleCheck: 入力を確かめる・写真の保存先フォルダを「あれば使う／無ければ作る」・送る準備の印（何度やっても同じ）
+    vehicleBoard: true,             // handleVehicleBoard: 車両管理シートと「車両日報」の記録を読むだけ
     getAssignDetails: true,         // handleGetAssignDetails: 配布割当とカレンダーの予定本文を読むだけ
     shiftStatusBoard: true,         // handleShiftStatusBoard: 名簿・シフト・シフト提出・シフト日程を読むだけ（シフト提出状況・2026-12-11）
     absenceBoard: true,             // handleAbsenceBoard: 配布割当・案件台帳・名簿を読むだけ（当日欠勤の回数・2026-12-11）
@@ -2611,25 +2667,713 @@ var App = (function() {
       }).catch(function(e) { state.submitting = false; alert('接続できません: ' + (e && e.message)); });
     });
   }
+  // ═══════════════ 🚗 車両日報（2026-12-17 社長依頼）。サーバは src/Vehicle.gs ═══════════════
+  //   右上のアイコン →［🚗 車両日報報告］。アプリの上に重ねて開く（タブ＝📝 報告する／📖 マニュアル／📋 報告状況）。
+  //   流れ＝① 拠点 → ② 車 → ③ 前回の値 → ④ 今回の値 → ⑤ 目で見て点検 → ⑥ 写真 → ⑦「前回 → 今回」を確かめて送信。
+  //   送信は3段: ①入力をサーバで確かめる（vehicleCheck・写真を送る前に間違いが分かる）
+  //              ②写真を1枚ずつ（GPS画像と同じ: 選んだその場で小さくする・自動の送り直し・同じ写真の印）
+  //              ③全部そろったら送る（vehicleSubmit・サーバがフォルダで写真を確かめてからシートに書く）
+  //   ★入力の決まりはサーバ（Vehicle.validate）と同じものをここにも持つ（すぐ赤字で出すため。決めるのはサーバ）。
+  //     片方だけ直すと食い違うので、tests/test-carreport.js が同じ入力で両方を比べている。
+  var VH_SHOTS = [
+    { no: '01', name: '前方', hint: '正面から・車全体とナンバーが入るように' },
+    { no: '02', name: 'フロントガラス', hint: '近づいてアップで・ひびや欠けが分かるように' },
+    { no: '03', name: '右前方', hint: '運転席側の前半分・前のタイヤが入るように' },
+    { no: '04', name: '右後方', hint: '運転席側の後ろ半分・後ろのタイヤが入るように' },
+    { no: '05', name: '左前方', hint: '助手席側の前半分・前のタイヤが入るように' },
+    { no: '06', name: '左後方', hint: '助手席側の後ろ半分・後ろのタイヤが入るように' },
+    { no: '07', name: '後方', hint: '真後ろから・車全体とナンバーが入るように' },
+    { no: '08', name: 'メーター', hint: 'エンジンをかけてから・走行距離がはっきり読めるように' },
+    { no: '09', name: 'ドラレコ', hint: '画面に日付と時間が映るように', drarec: true },
+    { no: '10', name: 'オイル交換ステッカー', hint: '交換日・走行距離・次回交換の字が読めるように' },
+    { no: '11', name: 'クーラント液', hint: '液の量と目盛りが写るように（キャップは開けない）', d7: true },
+    { no: '12', name: 'カーチェックシート', hint: '書き終えたシートを真上から（最後に撮る）' },
+    { no: '13', name: '傷・不具合1', hint: '新しい傷・へこみ・不具合の場所', damage: true },
+    { no: '14', name: '傷・不具合2', hint: 'あれば', damage: true, opt: true },
+    { no: '15', name: '傷・不具合3', hint: 'あれば', damage: true, opt: true }
+  ];
+  var VH_VISUAL = [
+    { k: 'v_body', name: '車体の傷・擦れ・へこみ' }, { k: 'v_glass', name: 'ガラスのひび・欠け' },
+    { k: 'v_tire', name: 'タイヤ（空気・すり減り・傷）' }, { k: 'v_light', name: 'ライト・ミラーの割れ・破損' },
+    { k: 'v_drarec', name: 'ドラレコの向き・動作・日時' }, { k: 'v_warn', name: 'メーターの警告ランプ' }
+  ];
+  var VH_DRAREC = { ok: '動いている', ng: '動いていない', none: '付いていない' };
+  var VH_RULES = { jumpConfirm: 3000, jumpMax: 20000, oilAheadMax: 15000, maxText: 500 };
+  var vh = { data: null, loading: false, loadErr: '', base: '', carKey: '', inp: null, errs: {}, photos: {}, saved: [],
+             sending: false, stage: '', sendErr: '', done: null, submitKey: '', pickNo: '', prepQ: [], prepping: false,
+             tab: 'form', board: null, boardLoading: false, boardErr: '', boardBase: '' };
+  var _vhHist = false, _vhPopBound = false;
+  function onVhPop() { if (_vhHist) { _vhHist = false; closeCar(true); } }
+  function openCar() {
+    var m = $('carModal'); if (!m) return;
+    closeAcctPop();
+    m.classList.remove('hidden');
+    try {
+      if (!_vhPopBound && window.addEventListener) { window.addEventListener('popstate', onVhPop); _vhPopBound = true; }
+      if (!_vhHist && typeof history !== 'undefined' && history.pushState) { history.pushState({ hiposCar: 1 }, ''); _vhHist = true; }
+    } catch (e) { /* 履歴を使えないブラウザでも［閉じる］で閉じられる */ }
+    vhTab('form');
+    if (!vh.sending) vhLoad();   // 開くたびに読み直す（ほかの人が送った車・前回の値を新しくする）。入れかけの値と写真は残す
+  }
+  function closeCar(fromBack) {
+    if (vh.sending && fromBack !== true) {
+      uiConfirm('まだ送信が終わっていません。\n閉じても送信は続きますが、終わったかどうかが見えなくなります。閉じますか？', { ok: '閉じる', cancel: '待つ' }, function() { vhHide(fromBack); });
+      return;
+    }
+    vhHide(fromBack);
+  }
+  function vhHide(fromBack) {
+    var m = $('carModal'); if (m) m.classList.add('hidden');
+    if (_vhHist && fromBack !== true) { _vhHist = false; try { history.back(); } catch (e) {} }
+  }
+  function vhTab(name) {
+    vh.tab = name;
+    [['form', 'vhTabForm', 'vhForm'], ['manual', 'vhTabManual', 'vhManual'], ['board', 'vhTabBoard', 'vhBoard']].forEach(function(t) {
+      var b = $(t[1]), p = $(t[2]);
+      if (b) b.classList.toggle('on', t[0] === name);
+      if (p) p.classList.toggle('hidden', t[0] !== name);
+    });
+    if (name === 'manual') { var f = $('vhManual'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'car-manual.html'); }
+    if (name === 'board' && !vh.board && !vh.boardLoading) vhLoadBoard('');
+  }
+
+  // ─── 読み込み ───
+  function vhLoad() {
+    vh.loading = true; vh.loadErr = '';
+    if (!vh.data) vhRender();
+    return api({ action: 'vehicleList' }).then(function(res) {
+      vh.loading = false;
+      if (!res || !res.ok) { vh.loadErr = (res && res.message) || '読み込めませんでした'; vhRender(); return; }
+      vh.data = res;
+      var tb = $('vhTabBoard'); if (tb) tb.classList.toggle('hidden', !res.canBoard);
+      if (!vh.base || res.bases.indexOf(vh.base) < 0) vh.base = res.bases.indexOf(res.myBase) >= 0 ? res.myBase : '';
+      var car = vhCar(vh.carKey);
+      if (!car || (car.report && !car.report.mine) || car.base !== vh.base) { vh.carKey = ''; vh.inp = null; }
+      vhRender();
+    }).catch(function(e) { vh.loading = false; vh.loadErr = '接続できません（' + ((e && e.message) || '') + '）'; vhRender(); });
+  }
+  function vhCar(key) {
+    var d = vh.data; if (!d || !key) return null;
+    for (var i = 0; i < d.cars.length; i++) if (d.cars[i].key === key) return d.cars[i];
+    return null;
+  }
+  function vhPickBase(i) {
+    var d = vh.data; if (!d || vh.sending) return;
+    vh.base = d.bases[i] || '';
+    var car = vhCar(vh.carKey);
+    if (car && car.base !== vh.base) { vh.carKey = ''; vh.inp = null; }
+    vh.done = null;
+    vhRender();
+  }
+  function vhPickCar(i) {
+    var d = vh.data, car = d && d.cars[i];
+    if (!car || vh.sending || car.dup || (car.report && !car.report.mine)) return;
+    if (car.key === vh.carKey && vh.inp) return;
+    vh.carKey = car.key; vh.errs = {}; vh.sendErr = ''; vh.done = null; vh.photos = {}; vh.prepQ = [];
+    vh.submitKey = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    var mine = car.report && car.report.mine;
+    vh.saved = mine ? (car.report.photos || []).slice() : [];
+    vh.inp = mine ? vhInputFrom(car.report.input || {}) : vhBlankInput();
+    vhRender();
+    // 選んだ車の前回の値まで送る（下に続く入力の欄に気づくように）
+    try { var pc = $('vhPrevCard'); if (pc && pc.scrollIntoView) pc.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
+  }
+  function vhBlankInput() {
+    return { km: '', km2: '', drarec: '', checks: {}, damage: '', damageText: '', memo: '',
+             oilSame: null, oilNext: '', oilDate: '', inspSame: null, inspDate: '' };
+  }
+  /** 本人が送った内容（直すとき） */
+  function vhInputFrom(o) {
+    var b = vhBlankInput();
+    Object.keys(b).forEach(function(k) { if (o[k] !== undefined && o[k] !== null) b[k] = o[k]; });
+    b.km2 = b.km;   // 大きく増えたときの「もう一度」も済んでいる
+    var ck = {}; VH_VISUAL.forEach(function(x) { ck[x.k] = !!(o.checks && o.checks[x.k]); }); b.checks = ck;
+    return b;
+  }
+
+  // ─── 入力の決まり（サーバの Vehicle.validate と同じ） ───
+  function vhHalf(s) { return String(s == null ? '' : s).replace(/[０-９]/g, function(c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }); }
+  function vhDigits(s) { return vhHalf(s).replace(/[,，\s　]/g, '').replace(/km$/i, ''); }
+  function vhKm(n) { return n == null ? '—' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + 'km'; }
+  function vhYmdText(ymd) { var a = String(ymd || '').split('-'); return a.length === 3 ? a[0] + '/' + a[1] + '/' + a[2] : String(ymd || ''); }
+  function vhPad(n) { return (n < 10 ? '0' : '') + n; }
+  function vhValidYmd(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return false;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1) return false;
+    var last = [31, (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1];
+    return d <= last;
+  }
+  function vhAddDays(ymd, n) {
+    var a = ymd.split('-').map(Number);
+    var t = new Date(Date.UTC(a[0], a[1] - 1, a[2] + n));
+    return t.getUTCFullYear() + '-' + vhPad(t.getUTCMonth() + 1) + '-' + vhPad(t.getUTCDate());
+  }
+  function vhReiwa(ymd) {
+    var a = String(ymd).split('-').map(Number), r = a[0] - 2018;
+    return '令和' + (r === 1 ? '元' : r) + '年' + a[1] + '月' + a[2] + '日';
+  }
+  function vhFromReiwa(s) {
+    var m = /令和\s*(元|\d+)\s*年\s*(\d+)\s*月\s*(\d+)\s*日/.exec(vhHalf(s));
+    if (!m) return '';
+    var ymd = ((m[1] === '元' ? 1 : +m[1]) + 2018) + '-' + vhPad(+m[2]) + '-' + vhPad(+m[3]);
+    return vhValidYmd(ymd) ? ymd : '';
+  }
+  function vhValidate(input, before, period, today, rules) {
+    var errs = [], v = {}, R = rules || VH_RULES, MAX = VH_RULES.maxText;
+    input = input || {}; before = before || {};
+    function bad(f, m) { errs.push({ f: f, m: m }); }
+    var kmS = vhDigits(input.km);
+    if (!kmS) bad('km', '走行距離を入れてください（メーターの数字）');
+    else if (!/^\d{1,7}$/.test(kmS)) bad('km', '走行距離は数字だけで入れてください');
+    else {
+      v.km = Number(kmS);
+      var prev = (typeof before.km === 'number') ? before.km : null;
+      if (prev != null && v.km < prev) {
+        bad('km', '前回の走行距離（' + vhKm(prev) + '）より少なくなっています。メーターの数字をもう一度確かめてください');
+      } else if (prev != null && v.km - prev >= R.jumpMax) {
+        bad('km', '前回（' + vhKm(prev) + '）から' + vhKm(v.km - prev) + '増えています。数字の打ち間違いがないか確かめてください（本当に正しいときは管理者に連絡してください）');
+      } else if (prev == null || v.km - prev >= R.jumpConfirm) {
+        if (vhDigits(input.km2) !== kmS) {
+          bad('km2', prev == null
+            ? '前回の走行距離がシートにありません。確かめのため、もう一度同じ数字を入れてください'
+            : '前回から' + vhKm(v.km - prev) + '増えています。確かめのため、もう一度同じ数字を入れてください');
+        }
+      }
+    }
+    if (!Object.prototype.hasOwnProperty.call(VH_DRAREC, String(input.drarec || ''))) bad('drarec', 'ドラレコの様子を選んでください');
+    else v.drarec = String(input.drarec);
+    var checks = input.checks || {};
+    var miss = VH_VISUAL.filter(function(x) { return checks[x.k] !== true; });
+    if (miss.length) bad('checks', '目で見て点検した項目に、まだチェックが無いものがあります（' + miss.map(function(x) { return x.name; }).join('・') + '）');
+    if (input.damage === 'none') v.damage = 'none';
+    else if (input.damage === 'yes') {
+      v.damage = 'yes';
+      var dt = String(input.damageText || '').trim();
+      if (dt.length < 2) bad('damageText', '新しい傷・へこみ・不具合の場所と様子を書いてください（例：左後ろのドアに新しいへこみ）');
+      else if (dt.length > MAX) bad('damageText', '新しい傷の説明は' + MAX + '文字までにしてください');
+      else v.damageText = dt;
+    } else bad('damage', '新しい傷・へこみ・不具合が「なし」か「あり」かを選んでください');
+    var memo = String(input.memo || '').trim();
+    if (memo.length > MAX) bad('memo', '気になったことは' + MAX + '文字までにしてください');
+    v.memo = memo;
+    if (input.oilSame === true) v.oilSame = true;
+    else if (input.oilSame === false) {
+      v.oilSame = false;
+      var nS = vhDigits(input.oilNext);
+      if (!nS) bad('oilNext', '新しいステッカーの次回交換距離を入れてください');
+      else if (!/^\d{1,7}$/.test(nS)) bad('oilNext', '次回交換距離は数字だけで入れてください');
+      else {
+        v.next = Number(nS);
+        if (typeof before.next === 'number' && v.next === before.next) {
+          bad('oilNext', '前と同じ数字（' + vhKm(before.next) + '）です。変わっていないときは「変わっていない」を選んでください');
+        } else if (v.km != null && v.next <= v.km) {
+          bad('oilNext', '次回交換距離が、今回の走行距離（' + vhKm(v.km) + '）以下になっています。ステッカーの数字を確かめてください');
+        } else if (typeof before.next === 'number' && v.next < before.next) {
+          bad('oilNext', '前のステッカーの次回交換距離（' + vhKm(before.next) + '）より小さくなっています。ステッカーの数字を確かめてください');
+        } else if (v.km != null && v.next - v.km > R.oilAheadMax) {
+          bad('oilNext', '次回交換距離が今回の走行距離より' + vhKm(R.oilAheadMax) + '以上先になっています。ステッカーの数字を確かめてください');
+        }
+      }
+      var od = String(input.oilDate || '').trim();
+      if (!od) bad('oilDate', 'オイルを交換した日を入れてください（ステッカーの交換日）');
+      else if (!vhValidYmd(od)) bad('oilDate', 'オイルを交換した日が正しい日付ではありません');
+      else if (od > today) bad('oilDate', 'オイルを交換した日が、今日より後になっています');
+      else if (before.oil && od < before.oil) bad('oilDate', 'オイルを交換した日が、前回の交換日（' + vhYmdText(before.oil) + '）より前になっています');
+      else if (od < vhAddDays(today, -365)) bad('oilDate', 'オイルを交換した日が1年以上前になっています。ステッカーの日付を確かめてください');
+      else v.oilDate = od;
+    } else bad('oilSame', 'オイル交換のステッカーの次回交換距離が、変わったかどうかを選んでください');
+    if (input.inspSame === true) v.inspSame = true;
+    else if (input.inspSame === false) {
+      v.inspSame = false;
+      var idt = String(input.inspDate || '').trim();
+      var prevInsp = vhFromReiwa(before.insp || '');
+      if (!idt) bad('inspDate', '新しい車検日を入れてください（車検証の「有効期間の満了する日」）');
+      else if (!vhValidYmd(idt)) bad('inspDate', '車検日が正しい日付ではありません');
+      else if (idt <= today) bad('inspDate', '新しい車検日は、今日より後の日付のはずです');
+      else if (idt > vhAddDays(today, 365 * 4)) bad('inspDate', '車検日が4年以上先になっています。日付を確かめてください');
+      else if (prevInsp && idt <= prevInsp) bad('inspDate', '前の車検日（' + before.insp + '）より後の日付のはずです');
+      else v.inspDate = idt;
+    } else bad('inspSame', '車検日が変わったかどうかを選んでください');
+    return { errors: errs, v: v };
+  }
+  /** その回・その車で撮る写真（傷の2枚目・3枚目は「あれば」） */
+  function vhSlots() {
+    var d = vh.data, p = d && d.period, inp = vh.inp || {};
+    if (!p) return [];
+    return VH_SHOTS.filter(function(s) {
+      if (s.d7 && !p.coolant) return false;
+      if (s.drarec && inp.drarec === 'none') return false;
+      if (s.damage && inp.damage !== 'yes') return false;
+      return true;
+    });
+  }
+  function vhHas(no) {
+    var ph = vh.photos[no];
+    return !!(ph && ph.prep) || vh.saved.indexOf(no) >= 0;
+  }
+
+  // ─── 入力の受け取り ───
+  /** 文字の欄（打つたびに全体を描き直さない＝打っている欄から外れない） */
+  function vhIn(el) {
+    if (!vh.inp || !el) return;
+    var f = el.getAttribute('data-f');
+    if (!f) return;
+    vh.inp[f] = el.value;
+    delete vh.errs[f];
+    if (f === 'km' || f === 'km2') vhKmLive();
+  }
+  function vhCheck(el) {
+    if (!vh.inp || !el) return;
+    vh.inp.checks[el.getAttribute('data-k')] = !!el.checked;
+    delete vh.errs.checks;
+  }
+  /** 選ぶボタン（ドラレコ・オイル・車検・新しい傷）。選んだら描き直す（写真の欄の数も変わる） */
+  function vhChoose(f, val) {
+    if (!vh.inp || vh.sending) return;
+    if (f === 'oilSame' || f === 'inspSame') val = (val === 'true');
+    vh.inp[f] = val;
+    delete vh.errs[f];
+    if (f === 'damage') delete vh.errs.photos;
+    vhRender();
+  }
+  function vhKmState(car) {
+    var p = car && car.prev, prev = (p && typeof p.km === 'number') ? p.km : null, R = (vh.data && vh.data.rules) || VH_RULES;
+    var s = vhDigits(vh.inp && vh.inp.km);
+    if (!s) return { hint: prev == null ? '前回の走行距離はシートにありません' : '前回は ' + vhKm(prev) + ' です', need2: prev == null };
+    if (!/^\d{1,7}$/.test(s)) return { bad: true, hint: '数字だけで入れてください' };
+    var km = Number(s);
+    if (prev == null) return { hint: '前回の値がないので、もう一度入れて確かめます', need2: true };
+    if (km < prev) return { bad: true, hint: '前回（' + vhKm(prev) + '）より少なくなっています' };
+    if (km - prev >= R.jumpMax) return { bad: true, hint: '前回から ' + vhKm(km - prev) + ' 増えています。打ち間違いがないか確かめてください' };
+    return { hint: vhKm(prev) + ' → ' + vhKm(km) + '（+' + vhKm(km - prev) + '）', need2: km - prev >= R.jumpConfirm };
+  }
+  function vhKmLive() {
+    var car = vhCar(vh.carKey), st = vhKmState(car);
+    var h = $('vhKmHint'); if (h) { h.textContent = st.hint; h.className = 'vh-hint' + (st.bad ? ' bad' : ''); }
+    var r = $('vhKm2Row'); if (r) r.classList.toggle('hidden', !st.need2);
+  }
+
+  // ─── 写真（選んだその場で小さくする・1枚ずつ） ───
+  function vhPickPhoto(no) {
+    if (vh.sending) return;
+    vh.pickNo = no;
+    var f = $('vhFile'); if (f) f.click();
+  }
+  function vhPickMany() {
+    if (vh.sending) return;
+    var f = $('vhFiles'); if (f) f.click();
+  }
+  function vhOnFile(input) {
+    if (!input) return;
+    var files = Array.prototype.slice.call(input.files || []);
+    var many = input.id === 'vhFiles';
+    try { input.value = ''; } catch (e) {}   // 同じ写真をもう一度選べるように
+    if (!files.length || !vh.inp) return;
+    if (!many) { vhPrep(vh.pickNo, files[0]); return; }
+    // まとめて選ぶ: 撮った順（写真の時刻）に、空いている欄へ入れる
+    files.sort(function(a, b) { return (a.lastModified || 0) - (b.lastModified || 0); });
+    var empty = vhSlots().filter(function(s) { return !s.opt && !vhHas(s.no); }).map(function(s) { return s.no; });
+    files.slice(0, empty.length).forEach(function(f, i) { vhPrep(empty[i], f); });
+    if (files.length > empty.length) {
+      alert('空いている欄が足りないので、' + (files.length - empty.length) + '枚は入れませんでした。\n入れ直すときは、欄の［選び直す］を押してください。');
+    }
+  }
+  function vhPrep(no, file) {
+    if (!no || !file) return;
+    var ph = { file: file, prep: null, preparing: true, err: '', up: '', key: gpsKeyOf(file) };
+    vh.photos[no] = ph;
+    delete vh.errs.photos;
+    vh.prepQ.push({ no: no, ph: ph });
+    vhRenderPhotos();
+    vhPrepNext();
+  }
+  function vhPrepNext() {
+    if (vh.prepping) return;
+    var job = vh.prepQ.shift();
+    if (!job) return;
+    vh.prepping = true;
+    shrinkImage(job.ph.file).then(function(p) {
+      job.ph.prep = p; job.ph.preparing = false;
+    }, function(e) {
+      job.ph.preparing = false; job.ph.err = (e && e.message) || '読み込めませんでした';
+      if (vh.photos[job.no] === job.ph) delete vh.photos[job.no];   // 読めなかった写真は覚えない（欄は空に戻す）
+      vh.errs.photos = job.no + 'の写真を読み込めませんでした（' + job.ph.err + '）。もう一度選んでください';
+    }).then(function() {
+      vh.prepping = false;
+      vhRenderPhotos();
+      vhPrepNext();
+    });
+  }
+
+  // ─── 描く ───
+  function vhErr(f) { return vh.errs[f] ? '<div class="vh-err">' + esc(vh.errs[f]) + '</div>' : ''; }
+  function vhRender() {
+    var box = $('vhForm'); if (!box) return;
+    var d = vh.data;
+    if (!d) {
+      box.innerHTML = vh.loadErr
+        ? '<div><div class="msg msg-err">' + esc(vh.loadErr) + '</div><button type="button" class="btn-ghost" onclick="App.vhLoad()">もう一度読み込む</button></div>'
+        : '<div><div class="empty">読み込み中…</div></div>';
+      return;
+    }
+    var h = [];
+    if (vh.loadErr) h.push('<div class="msg msg-err">' + esc(vh.loadErr) + '</div>');
+    if (vh.done) { box.innerHTML = '<div>' + vhDoneHtml() + '</div>'; return; }
+    h.push(vhPeriodHtml(d));
+    if (d.period) {
+      h.push(vhBaseHtml(d));
+      if (vh.base) h.push(vhCarsHtml(d));
+      var car = vhCar(vh.carKey);
+      if (car && vh.inp) {
+        h.push(vhPrevHtml(car));
+        h.push(vhInputHtml(car));
+        h.push(vhCheckHtml());
+        h.push('<div id="vhPhotos">' + vhPhotosHtml() + '</div>');
+        h.push(vhSendHtml(car));
+      }
+    }
+    box.innerHTML = '<div>' + h.join('') + '</div>';
+  }
+  function vhRenderPhotos() {
+    var el = $('vhPhotos');
+    if (el) el.innerHTML = vhPhotosHtml(); else vhRender();
+  }
+  function vhPeriodHtml(d) {
+    if (!d.period) {
+      return '<div class="card"><div class="msg msg-warn">今日は車両日報を送れる日ではありません。<br>送れるのは毎月 <b>7〜10日</b> と <b>21〜24日</b> です' +
+        (d.next ? '（次は ' + esc(d.next) + '）' : '') + '。</div><div class="case-info">写真の撮り方は、上の［📖 マニュアル］で見られます。</div></div>';
+    }
+    var p = d.period;
+    return '<div class="card"><b>📅 ' + esc(p.label) + 'の車両日報</b>' + (p.test ? ' <span class="vh-tag">テスト</span>' : '') +
+      '<div class="case-info">送れるのは ' + esc(p.from) + '〜' + esc(p.to) + ' です。' +
+      (p.coolant ? '7日分は<b>クーラント液</b>の写真も撮ります。' : '21日分はクーラント液の写真はありません。') +
+      '<br>撮り方は上の［📖 マニュアル］で見られます。</div></div>';
+  }
+  function vhBaseHtml(d) {
+    var h = '<div class="card"><h2>① 拠点を選ぶ</h2><div class="vh-pills">';
+    d.bases.forEach(function(b, i) {
+      var cars = d.cars.filter(function(c) { return c.base === b; });
+      var done = cars.filter(function(c) { return !!c.report; }).length;
+      h += '<button type="button" class="regpill basepill' + (vh.base === b ? ' on' : '') + '" onclick="App.vhPickBase(' + i + ')">' +
+        esc(b) + '<span class="cnt">' + done + '/' + cars.length + '</span></button>';
+    });
+    return h + '</div></div>';
+  }
+  function vhCarsHtml(d) {
+    var h = '<div class="card"><h2>② 車を選ぶ</h2>';
+    d.cars.forEach(function(c, i) {
+      if (c.base !== vh.base) return;
+      var r = c.report, off = !!(c.dup || (r && !r.mine));
+      var st = c.dup ? '<span class="vh-st">シートに同じナンバーが2行あります（管理者に連絡してください）</span>'
+        : !r ? '<span class="vh-st">まだ</span>'
+        : r.mine ? '<span class="vh-st mine">✓ あなたが送りました（' + esc(r.at) + '）・この回のうちは直せます</span>'
+        : '<span class="vh-st done">✓ ' + esc(r.by) + 'さんが送りました（' + esc(r.at) + '）</span>';
+      h += '<button type="button" class="vh-car' + (c.key === vh.carKey ? ' on' : '') + '"' + (off ? ' disabled' : '') +
+        ' onclick="App.vhPickCar(' + i + ')"><span class="vh-car-name">' + esc(c.model || '（車種なし）') +
+        (c.sub ? ' <span class="vh-tag">代車</span>' : '') + '</span><span class="vh-car-plate">' + esc(c.plate) +
+        (c.user ? '　使用者：' + esc(c.user) : '') + '</span>' + st + '</button>';
+    });
+    return h + '</div>';
+  }
+  function vhPrevHtml(car) {
+    var p = car.prev, r = car.report;
+    return '<div class="card" id="vhPrevCard"><h2>③ 前回の値（車両管理シート）</h2>' +
+      (r && r.mine ? '<div class="msg msg-info">' + esc(r.at) + ' に送った内容を直します。比べるのは、送る前の値（下の表）です。</div>' : '') +
+      '<table class="vh-prev"><tr><th>走行距離</th><td>' + vhKm(p.km) + '</td></tr>' +
+      '<tr><th>次回オイル交換</th><td>' + vhKm(p.next) + '</td></tr>' +
+      '<tr><th>前回オイル交換日</th><td>' + esc(p.oilText || '—') + '</td></tr>' +
+      '<tr><th>車検日</th><td>' + esc(p.insp || '—') + '</td></tr>' +
+      '<tr><th>ドラレコ</th><td>' + (p.drarec ? '✓ 動作' : '—') + '</td></tr></table></div>';
+  }
+  function vhChoiceHtml(f, items) {
+    var cur = vh.inp[f];
+    return '<div class="subtabs vh-choice">' + items.map(function(x) {
+      return '<button type="button" class="subtab' + (cur === x[0] ? ' on' : '') + '" onclick="App.vhChoose(\'' + f + '\',\'' + String(x[0]) + '\')">' + x[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  function vhInputHtml(car) {
+    var p = car.prev, inp = vh.inp, ks = vhKmState(car), today = vh.data.today;
+    var h = '<div class="card"><h2>④ 今回の値</h2>';
+    h += '<label class="vh-lbl" for="vhKm">走行距離（メーターの数字）</label>' +
+      '<div class="vh-row"><input type="text" inputmode="numeric" id="vhKm" data-f="km" value="' + esc(inp.km) + '" oninput="App.vhIn(this)" placeholder="例 150200" autocomplete="off"><span class="vh-unit">km</span></div>' +
+      '<div id="vhKmHint" class="vh-hint' + (ks.bad ? ' bad' : '') + '">' + esc(ks.hint) + '</div>' + vhErr('km');
+    h += '<div id="vhKm2Row"' + (ks.need2 || vh.errs.km2 ? '' : ' class="hidden"') + '><label class="vh-lbl" for="vhKm2">確かめのため、もう一度入れてください</label>' +
+      '<div class="vh-row"><input type="text" inputmode="numeric" id="vhKm2" data-f="km2" value="' + esc(inp.km2) + '" oninput="App.vhIn(this)" autocomplete="off"><span class="vh-unit">km</span></div>' + vhErr('km2') + '</div>';
+    h += '<label class="vh-lbl">ドラレコ</label>' + vhChoiceHtml('drarec', [['ok', '動いている'], ['ng', '動いていない'], ['none', '付いていない']]) + vhErr('drarec');
+    h += '<label class="vh-lbl">オイル交換のステッカー</label><div class="case-info">ステッカーの「次回交換」は <b>' + vhKm(p.next) + '</b> のままですか？</div>' +
+      vhChoiceHtml('oilSame', [[true, '変わっていない'], [false, '変わった<wbr>（交換した）']]) + vhErr('oilSame');
+    if (inp.oilSame === false) {
+      h += '<label class="vh-lbl" for="vhOilNext">新しいステッカーの「次回交換」</label>' +
+        '<div class="vh-row"><input type="text" inputmode="numeric" id="vhOilNext" data-f="oilNext" value="' + esc(inp.oilNext) + '" oninput="App.vhIn(this)" autocomplete="off"><span class="vh-unit">km</span></div>' + vhErr('oilNext') +
+        '<label class="vh-lbl" for="vhOilDate">オイルを交換した日（ステッカーの交換日）</label>' +
+        '<input type="date" id="vhOilDate" data-f="oilDate" value="' + esc(inp.oilDate) + '" max="' + esc(today) + '" oninput="App.vhIn(this)" onchange="App.vhIn(this)">' + vhErr('oilDate');
+    }
+    h += '<label class="vh-lbl">車検日</label><div class="case-info">車検日は <b>' + esc(p.insp || '（シートに無し）') + '</b> のままですか？</div>' +
+      vhChoiceHtml('inspSame', [[true, '変わっていない'], [false, '変わった<wbr>（車検を受けた）']]) + vhErr('inspSame');
+    if (inp.inspSame === false) {
+      h += '<label class="vh-lbl" for="vhInspDate">新しい車検日（車検証の「有効期間の満了する日」）</label>' +
+        '<input type="date" id="vhInspDate" data-f="inspDate" value="' + esc(inp.inspDate) + '" min="' + esc(vhAddDays(today, 1)) + '" oninput="App.vhIn(this)" onchange="App.vhIn(this)">' + vhErr('inspDate');
+    }
+    return h + '</div>';
+  }
+  function vhCheckHtml() {
+    var inp = vh.inp;
+    var h = '<div class="card"><h2>⑤ 目で見て点検した</h2><div class="case-info">点検したら、ひとつずつチェックを入れてください。</div>';
+    VH_VISUAL.forEach(function(x) {
+      h += '<label class="vh-ck"><input type="checkbox" data-k="' + x.k + '"' + (inp.checks[x.k] ? ' checked' : '') + ' onchange="App.vhCheck(this)">' + esc(x.name) + '</label>';
+    });
+    h += vhErr('checks');
+    h += '<label class="vh-lbl">新しい傷・へこみ・不具合</label>' + vhChoiceHtml('damage', [['none', 'なし'], ['yes', 'あり']]) + vhErr('damage');
+    if (inp.damage === 'yes') {
+      h += '<label class="vh-lbl" for="vhDamage">どこに・何があるか</label>' +
+        '<textarea id="vhDamage" data-f="damageText" rows="3" maxlength="500" placeholder="例：左後ろのドアに新しいへこみ" oninput="App.vhIn(this)">' + esc(inp.damageText) + '</textarea>' + vhErr('damageText') +
+        '<div class="vh-hint">その場所の写真も、下の「傷・不具合」の欄に入れてください。</div>';
+    }
+    h += '<label class="vh-lbl" for="vhMemo">気になったこと（あれば）</label>' +
+      '<textarea id="vhMemo" data-f="memo" rows="2" maxlength="500" placeholder="例：タイヤの空気が少し少ない" oninput="App.vhIn(this)">' + esc(inp.memo) + '</textarea>' + vhErr('memo');
+    return h + '</div>';
+  }
+  function vhPhotosHtml() {
+    if (!vh.inp) return '';
+    var slots = vhSlots(), must = slots.filter(function(s) { return !s.opt; });
+    var have = must.filter(function(s) { return vhHas(s.no); }).length;
+    var h = '<div class="card"><h2>⑥ 写真（' + must.length + '枚）</h2>' +
+      '<div class="case-info">マニュアルの順番で撮った写真を、番号の欄に入れてください。<br>［まとめて選ぶ］は、撮った順に空いている欄へ入ります（入ったら、写真と欄が合っているか見てください）。</div>' +
+      '<button type="button" class="btn-ghost" style="margin-top:8px" onclick="App.vhPickMany()">📷 まとめて選ぶ</button>' +
+      '<div class="vh-count">' + have + '／' + must.length + '枚</div>';
+    slots.forEach(function(s) {
+      var ph = vh.photos[s.no], saved = vh.saved.indexOf(s.no) >= 0;
+      var thumb = (ph && ph.prep) ? '<img class="vh-thumb" src="' + ph.prep.dataUrl + '" alt="">'
+        : '<span class="vh-thumb">' + (ph && ph.preparing ? '読み込み中' : saved ? '保存済み' : 'まだ') + '</span>';
+      var st = '';
+      if (ph && ph.up === 'ok') st = '<div class="vh-ok">✓ 送りました</div>';
+      else if (ph && ph.up === 'fail') st = '<div class="vh-err">✗ 送れませんでした（' + esc(ph.err) + '）</div>';
+      else if (ph && ph.prep) st = saved ? '<div class="vh-hint">新しい写真に置き換えます</div>' : '';
+      else if (saved) st = '<div class="vh-ok">✓ 保存済み（撮り直すときは選び直す）</div>';
+      h += '<div class="vh-shot">' + thumb + '<div class="vh-shot-body"><b>' + s.no + ' ' + esc(s.name) + '</b>' +
+        (s.d7 ? ' <span class="vh-tag">7日だけ</span>' : '') + (s.opt ? '（あれば）' : '') +
+        '<div class="vh-hint">' + esc(s.hint) + '</div>' + st + '</div>' +
+        '<button type="button" class="btn-ghost vh-shot-btn" onclick="App.vhPickPhoto(\'' + s.no + '\')">' + ((ph && ph.prep) || saved ? '選び直す' : '選ぶ') + '</button></div>';
+    });
+    return h + vhErr('photos') + '</div>';
+  }
+  function vhSendHtml(car) {
+    var mine = car.report && car.report.mine;
+    var h = '<div class="card"><h2>⑦ 確かめて送信</h2>';
+    if (vh.stage) h += '<div class="msg msg-info"><span class="spin spin-cur"></span>' + esc(vh.stage) + '<br>画面を閉じないでください。</div>';
+    if (vh.sendErr) h += '<div class="msg msg-err">' + esc(vh.sendErr) + '</div>';
+    else if (!vh.sending && Object.keys(vh.errs).length) h += '<div class="msg msg-err">入力を直してください（赤い字のところ）。</div>';
+    h += '<button type="button" class="btn-primary" id="vhSendBtn"' + (vh.sending ? ' disabled' : '') + ' onclick="App.vhConfirm()">' +
+      (vh.sending ? '送信中…' : mine ? '直した内容で送信する' : '確かめて送信する') + '</button>';
+    return h + '</div>';
+  }
+  function vhDoneHtml() {
+    var r = vh.done;
+    return '<div class="card"><div class="msg msg-ok">✅ ' + (r.edited ? '直した内容を送りました' : '車両日報を送りました') + '<br>' +
+      esc(r.model) + '（' + esc(r.plate) + '）・' + esc(r.label) + '・写真 ' + Number(r.photos || 0) + '枚<br>車両管理シートに反映しました。' +
+      (r.mailed === false ? '<br>※ お知らせのメールは送れませんでした（報告は届いています）。' : '') + '</div>' +
+      '<button type="button" class="btn-primary" onclick="App.vhNext()">ほかの車を報告する</button>' +
+      '<button type="button" class="btn-ghost" style="margin-top:8px" onclick="App.closeCar()">閉じる</button></div>';
+  }
+  function vhScrollErr() {
+    try {
+      var box = $('vhForm'), el = box && box.querySelector('.vh-err');
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+    } catch (e) {}
+  }
+
+  // ─── 送信 ───
+  function vhPayloadInput() {
+    var i = vh.inp;
+    return { km: i.km, km2: i.km2, drarec: i.drarec, checks: i.checks, damage: i.damage, damageText: i.damageText, memo: i.memo,
+             oilSame: i.oilSame, oilNext: i.oilNext, oilDate: i.oilDate, inspSame: i.inspSame, inspDate: i.inspDate };
+  }
+  function vhConfirm() {
+    var car = vhCar(vh.carKey), d = vh.data;
+    if (!car || !d || !d.period || !vh.inp || vh.sending) return;
+    var val = vhValidate(vhPayloadInput(), car.prev, d.period, d.today, d.rules);
+    var errs = {};
+    val.errors.forEach(function(e) { if (!errs[e.f]) errs[e.f] = e.m; });
+    var slots = vhSlots();
+    if (slots.some(function(s) { var ph = vh.photos[s.no]; return ph && ph.preparing; })) {
+      errs.photos = '写真を読み込んでいるところです。少し待ってから、もう一度押してください';
+    } else {
+      var miss = slots.filter(function(s) { return !s.opt && !vhHas(s.no); });
+      if (miss.length) errs.photos = '写真がまだ入っていません：' + miss.map(function(s) { return s.no + ' ' + s.name; }).join('・');
+    }
+    vh.errs = errs; vh.sendErr = '';
+    if (Object.keys(errs).length) { vhRender(); vhScrollErr(); return; }
+    uiConfirm(vhSummary(car, val.v, d.period), { ok: '送信する', cancel: '戻って直す' }, vhSend);
+  }
+  function vhSummary(car, v, period) {
+    var p = car.prev, n = 0;
+    vhSlots().forEach(function(s) { if (vhHas(s.no)) n++; });
+    return [
+      '次の内容で送信します。',
+      '',
+      car.model + '（' + car.plate + '）・' + period.label,
+      '走行距離：' + vhKm(p.km) + ' → ' + vhKm(v.km) + (typeof p.km === 'number' ? '（+' + vhKm(v.km - p.km) + '）' : ''),
+      'オイル交換：' + (v.oilSame === false ? '次回 ' + vhKm(p.next) + ' → ' + vhKm(v.next) + '（交換日 ' + vhYmdText(v.oilDate) + '）' : '変わっていない（次回 ' + vhKm(p.next) + '）'),
+      '車検日：' + (v.inspSame === false ? (p.insp || '—') + ' → ' + vhReiwa(v.inspDate) : '変わっていない'),
+      'ドラレコ：' + VH_DRAREC[v.drarec],
+      '新しい傷：' + (v.damage === 'yes' ? 'あり（' + v.damageText + '）' : 'なし'),
+      '写真：' + n + '枚',
+      '',
+      '送信すると、車両管理シートに書き込まれます。'
+    ].join('\n');
+  }
+  function vhSend() {
+    var car = vhCar(vh.carKey), d = vh.data;
+    if (vh.sending || !car || !d || !d.period) return;
+    var input = vhPayloadInput(), claimRetry = 0;
+    vh.sending = true; vh.sendErr = ''; vh.stage = '① 入力を確かめています…';
+    vhRender();
+    function check() {
+      return api({ action: 'vehicleCheck', carKey: car.key, input: input }).then(function(r) {
+        if (!r || !r.ok) throw { res: r };
+        vh.saved = r.saved || [];
+        return r;
+      });
+    }
+    function uploadAll(chk) {
+      var want = chk.need.slice();
+      vhSlots().forEach(function(s) { if (s.opt && vh.photos[s.no] && vh.photos[s.no].prep && want.indexOf(s.no) < 0) want.push(s.no); });
+      var miss = chk.need.filter(function(no) { return !(vh.photos[no] && vh.photos[no].prep) && vh.saved.indexOf(no) < 0; });
+      if (miss.length) throw { msg: '写真がまだ入っていません：' + miss.join('・') + '（欄に写真を入れてから、もう一度送信してください）' };
+      var list = want.filter(function(no) { var ph = vh.photos[no]; return ph && ph.prep && ph.up !== 'ok'; });
+      var i = 0;
+      function next() {
+        if (i >= list.length) return Promise.resolve();
+        var no = list[i++], ph = vh.photos[no];
+        vh.stage = '② 写真を送っています（' + i + '／' + list.length + '枚目）…';
+        vhRender();
+        return gpsSendOne({ action: 'vehicleUploadPhoto', carKey: car.key, shot: no, base64: ph.prep.dataUrl,
+                            mimeType: ph.prep.mimeType, clientKey: ph.key }, function(n) {
+          vh.stage = '② 写真を送り直しています（' + i + '／' + list.length + '枚目・' + (n + 1) + '回目）…';
+          vhRender();
+        }).then(function(o) {
+          if (o && o.res && o.res.ok) { ph.up = 'ok'; ph.err = ''; return next(); }
+          if (o && o.res && o.res.code === 'E_VEHICLE_CLAIM' && claimRetry < 2) { claimRetry++; i--; return check().then(next); }
+          ph.up = 'fail'; ph.err = gpsFailText(o);
+          throw { msg: no + 'の写真を送れませんでした（' + ph.err + '）。もう一度［確かめて送信する］を押すと、続きから送ります。' };
+        });
+      }
+      return next();
+    }
+    function submit() {
+      vh.stage = '③ 車両管理シートに書いています…';
+      vhRender();
+      return gpsSendOne({ action: 'vehicleSubmit', carKey: car.key, input: input, submitKey: vh.submitKey }).then(function(o) {
+        var r = o && o.res;
+        if (r && r.ok) return r;
+        if (r && r.code === 'E_VEHICLE_CLAIM' && claimRetry < 2) { claimRetry++; return check().then(uploadAll).then(submit); }
+        if (r && r.code === 'E_VEHICLE_PHOTOS') {
+          (r.missing || []).forEach(function(no) { if (vh.photos[no]) vh.photos[no].up = ''; });
+          vh.saved = vh.saved.filter(function(no) { return (r.missing || []).indexOf(no) < 0; });
+        }
+        throw { res: r, o: o };
+      });
+    }
+    check().then(function(c) { return uploadAll(c).then(submit); }).then(function(r) {
+      vh.sending = false; vh.stage = ''; vh.done = r; vh.errs = {}; vh.photos = {}; vh.saved = []; vh.inp = null; vh.carKey = '';
+      vhRender();
+      vhLoad();   // 一覧の「✓ 送りました」を新しくする（done の画面は出したまま）
+    }).catch(function(e) {
+      vh.sending = false; vh.stage = '';
+      var r = e && e.res;
+      if (r && r.code === 'E_VEHICLE_INPUT') {
+        vh.errs = {};
+        (r.errors || []).forEach(function(x) { if (!vh.errs[x.f]) vh.errs[x.f] = x.m; });
+        vh.sendErr = '入力を直してください（赤い字のところ）。';
+      } else if (e && e.msg) {
+        vh.sendErr = e.msg;
+      } else if (r && r.message) {
+        vh.sendErr = r.message;
+        if (r.code === 'E_VEHICLE_TAKEN') { vh.carKey = ''; vh.inp = null; vhLoad(); }
+      } else if (e && e.o) {
+        vh.sendErr = '送れませんでした（' + gpsFailText(e.o) + '）。電波のよいところで、もう一度［確かめて送信する］を押してください。';
+      } else {
+        vh.sendErr = '通信できませんでした。電波のよいところで、もう一度［確かめて送信する］を押してください。';
+      }
+      vhRender();
+      vhScrollErr();
+    });
+  }
+  function vhNext() {
+    vh.done = null; vh.carKey = ''; vh.inp = null; vh.errs = {}; vh.sendErr = '';
+    vhRender();
+    vhLoad();
+  }
+
+  // ─── 📋 報告状況（「報告管理を見る」の管理者） ───
+  function vhLoadBoard(key) {
+    vh.boardLoading = true; vh.boardErr = '';
+    vhRenderBoard();
+    return api({ action: 'vehicleBoard', periodKey: key || '' }).then(function(r) {
+      vh.boardLoading = false;
+      if (!r || !r.ok) vh.boardErr = (r && r.message) || '読み込めませんでした';
+      else vh.board = r;
+      vhRenderBoard();
+    }).catch(function(e) { vh.boardLoading = false; vh.boardErr = '接続できません（' + ((e && e.message) || '') + '）'; vhRenderBoard(); });
+  }
+  /** 報告状況を拠点で絞る（12-17 社長依頼）。i＝b.bases の番号・-1＝すべて。回を変えても選んだ拠点のまま */
+  function vhBoardBase(i) {
+    var b = vh.board;
+    vh.boardBase = (b && i >= 0 && b.bases[i]) ? b.bases[i] : '';
+    vhRenderBoard();
+  }
+  function vhRenderBoard() {
+    var box = $('vhBoard'); if (!box) return;
+    var b = vh.board;
+    if (!b) { box.innerHTML = '<div>' + (vh.boardErr ? '<div class="msg msg-err">' + esc(vh.boardErr) + '</div>' : '<div class="empty">読み込み中…</div>') + '</div>'; return; }
+    var h = '<div><div class="card"><h2>📋 車両日報の報告状況</h2><select id="vhBoardSel" onchange="App.vhLoadBoard(this.value)">' +
+      b.periods.map(function(p) { return '<option value="' + esc(p.key) + '"' + (p.key === b.period.key ? ' selected' : '') + '>' + esc(p.label) + '</option>'; }).join('') +
+      '</select>' + (vh.boardLoading ? '<div class="vh-hint">読み込み中…</div>' : '') + (vh.boardErr ? '<div class="msg msg-err">' + esc(vh.boardErr) + '</div>' : '') +
+      '<div class="vh-hint">' + (b.period.open ? 'いま受け付けている回です。' : '') + (b.period.test ? '（テストの回）' : '') + '</div>';
+    // 拠点で絞る（その回に車がない拠点を選んでいたら「すべて」に戻す）
+    var sel = b.bases.indexOf(vh.boardBase) >= 0 ? vh.boardBase : '';
+    var cnt = function(base) {
+      var cs = b.cars.filter(function(c) { return !base || c.base === base; });
+      return cs.filter(function(c) { return !!c.report; }).length + '/' + cs.length;
+    };
+    h += '<div class="vh-pills" style="margin-top:10px"><button type="button" class="regpill basepill' + (sel ? '' : ' on') + '" onclick="App.vhBoardBase(-1)">すべて<span class="cnt">' + cnt('') + '</span></button>' +
+      b.bases.map(function(base, i) {
+        return '<button type="button" class="regpill basepill' + (sel === base ? ' on' : '') + '" onclick="App.vhBoardBase(' + i + ')">' + esc(base) + '<span class="cnt">' + cnt(base) + '</span></button>';
+      }).join('') + '</div></div>';
+    b.bases.filter(function(base) { return !sel || base === sel; }).forEach(function(base) {
+      var cars = b.cars.filter(function(c) { return c.base === base; });
+      var done = cars.filter(function(c) { return !!c.report; }).length;
+      h += '<div class="card"><h2>' + esc(base) + '　' + done + '／' + cars.length + '台</h2>';
+      cars.forEach(function(c) {
+        var r = c.report;
+        h += '<div class="vh-brow"><b>' + (r ? '✓ ' : '・ ') + esc(c.model) + '</b>（' + esc(c.plate) + '）' + (c.sub ? ' <span class="vh-tag">代車</span>' : '');
+        if (!r) { h += '<br><span class="vh-hint">まだ</span></div>'; return; }
+        h += '<br>' + esc(r.by) + '　' + esc(r.at) + (r.count > 1 ? '（' + r.count + '回目）' : '') +
+          '<br>走行距離 ' + vhKm(r.km0) + ' → ' + vhKm(r.km) +
+          '　<span style="white-space:nowrap">ドラレコ ' + (r.drarecNg ? '<b class="vh-err" style="display:inline">⚠ ' + esc(r.drarec) + '</b>' : esc(r.drarec)) + '</span>' +
+          (r.oilChanged ? '<br>オイル交換あり（次回 ' + vhKm(r.next) + '）' : '') + (r.inspChanged ? '<br>車検日が変わった' : '') +
+          (r.damage ? '<br><b class="vh-err" style="display:inline">⚠ 新しい傷：' + esc(r.damage) + '</b>' : '') +
+          (r.memo ? '<br>気になったこと：' + esc(r.memo) : '') +
+          '<br>写真 ' + Number(r.photos || 0) + '枚' + (r.folder ? '　<a href="' + esc(r.folder) + '" target="_blank" rel="noopener">📁 写真を開く</a>' : '') + '</div>';
+      });
+      h += '</div>';
+    });
+    box.innerHTML = h + '</div>';
+  }
+
   // ─── スタッフマニュアル（2026-11-07 社長依頼） ───
   var _manualHist = false, _manualPopBound = false;
   function onManualPop() { if (_manualHist) { _manualHist = false; closeManual(true); } }
-  // ★🚗 車両日報報告（2026-12-17 社長依頼）: 写真のマニュアルと報告（チェックリスト→送信）が1枚になった別のページ。
-  //   配布員も管理者も、右上のアイコンから開く。アプリの上に重ねて開く（ホーム画面のアプリは /hp-form/ の外へ移動すると
-  //   ブラウザの枠が出て、戻るとアプリが読み込み直しになるため）。ページを移したらここだけ直す
-  var CAR_REPORT_URL = 'https://hipos-posting.github.io/car-photo-guide-k7m2/';
   function openManual(kind) {
     var m = $('manualModal'), f = $('manualFrame'); if (!m || !f) return;
     closeAcctPop();
     // ★管理者マニュアル（2026-11-15）: 'admin' なら admin-manual.html。押したときに初めて読み込む（アプリを重くしない）
-    var admin = (kind === 'admin'), car = (kind === 'car');
-    var url = car ? CAR_REPORT_URL : admin ? 'admin-manual.html' : 'manual.html';
-    // 車両日報は開くたびに読み直す（ほかの人が使っている車・期間を新しくする。書きかけはページ側が端末に残している）
-    if (car || f.getAttribute('src') !== url) f.setAttribute('src', url);
-    var label = car ? '🚗 車両日報報告' : admin ? '📘 管理者マニュアル' : '📖 スタッフマニュアル';
-    var t = $('manualTitle'); if (t) t.textContent = label;
-    var plain = label.replace(/^\S+\s/, '');
-    m.setAttribute('aria-label', plain); f.setAttribute('title', plain);
+    var admin = (kind === 'admin');
+    var url = admin ? 'admin-manual.html' : 'manual.html';
+    if (f.getAttribute('src') !== url) f.setAttribute('src', url);
+    var t = $('manualTitle'); if (t) t.textContent = admin ? '📘 管理者マニュアル' : '📖 スタッフマニュアル';
     m.classList.remove('hidden');
     try {
       if (!_manualPopBound && window.addEventListener) { window.addEventListener('popstate', onManualPop); _manualPopBound = true; }
@@ -10980,6 +11724,10 @@ var App = (function() {
     changeStaffPerm: changeStaffPerm, onAcctBtn: onAcctBtn, openManual: openManual, closeManual: closeManual,
     setDevRole: setDevRole,   // ★開発者の表示切り替え（2026-12-09）
     openMyCal: openMyCal, closeMyCal: closeMyCal, saveMyCalEmail: saveMyCalEmail,
+    // ★🚗 車両日報（2026-12-17）
+    openCar: openCar, closeCar: closeCar, vhTab: vhTab, vhLoad: vhLoad, vhPickBase: vhPickBase, vhPickCar: vhPickCar,
+    vhIn: vhIn, vhCheck: vhCheck, vhChoose: vhChoose, vhPickPhoto: vhPickPhoto, vhPickMany: vhPickMany, vhOnFile: vhOnFile,
+    vhConfirm: vhConfirm, vhNext: vhNext, vhLoadBoard: vhLoadBoard, vhBoardBase: vhBoardBase,
     spTplTab: spTplTab, spTplRender: spTplRender, spTplCopy: spTplCopy,
     stToggleBase: stToggleBase, stAllBases: stAllBases, stSetKind: stSetKind, stSetLink: stSetLink, stOnSearch: stOnSearch, stClear: stClear,
     stView: stView, stRosterJump: stRosterJump,

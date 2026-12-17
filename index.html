@@ -1053,6 +1053,7 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
   <button type="button" class="btn-ghost hidden" id="popAdminManualBtn" style="margin-top:12px" onclick="App.openManual('admin')">📘 管理者マニュアル</button>
   <button type="button" class="btn-ghost" id="popManualBtn" style="margin-top:12px" onclick="App.openManual()">📖 マニュアルを見る</button>
   <button type="button" class="btn-ghost" id="popCalBtn" style="margin-top:8px" onclick="App.openMyCal()">📅 カレンダーを見る</button>
+  <button type="button" class="btn-ghost" id="popCarBtn" style="margin-top:8px" onclick="App.openManual('car')">🚗 車両日報報告</button>
   <button type="button" class="btn-ghost hidden" id="popInstallBtn" style="margin-top:8px" onclick="App.openInstallGuide()">📲 アプリ化の手順</button>
   <button type="button" class="btn-ghost" style="margin-top:8px" onclick="App.logout()">ログアウト</button>
 </div>
@@ -1277,6 +1278,7 @@ body.pc .rb-mx th, body.pc .rb-mx td { padding: 7px 5px; }
       <button type="button" class="btn-primary hidden" id="accAdminManualBtn" style="margin-top:12px" onclick="App.openManual('admin')">📘 管理者マニュアル</button>
       <button class="btn-primary" id="accManualBtn" style="margin-top:12px" onclick="App.openManual()">📖 マニュアルを見る</button>
       <button type="button" class="btn-ghost" id="accCalBtn" style="margin-top:8px" onclick="App.openMyCal()">📅 カレンダーを見る</button>
+      <button type="button" class="btn-ghost" id="accCarBtn" style="margin-top:8px" onclick="App.openManual('car')">🚗 車両日報報告</button>
       <button type="button" class="btn-ghost hidden" id="accInstallBtn" style="margin-top:8px" onclick="App.openInstallGuide()">📲 アプリ化の手順</button>
       <button class="btn-ghost" style="margin-top:8px" onclick="App.logout()">ログアウト</button>
     </div>
@@ -2612,14 +2614,22 @@ var App = (function() {
   // ─── スタッフマニュアル（2026-11-07 社長依頼） ───
   var _manualHist = false, _manualPopBound = false;
   function onManualPop() { if (_manualHist) { _manualHist = false; closeManual(true); } }
+  // ★🚗 車両日報報告（2026-12-17 社長依頼）: 写真のマニュアルと報告（チェックリスト→送信）が1枚になった別のページ。
+  //   配布員も管理者も、右上のアイコンから開く。アプリの上に重ねて開く（ホーム画面のアプリは /hp-form/ の外へ移動すると
+  //   ブラウザの枠が出て、戻るとアプリが読み込み直しになるため）。ページを移したらここだけ直す
+  var CAR_REPORT_URL = 'https://hipos-posting.github.io/car-photo-guide-k7m2/';
   function openManual(kind) {
     var m = $('manualModal'), f = $('manualFrame'); if (!m || !f) return;
     closeAcctPop();
     // ★管理者マニュアル（2026-11-15）: 'admin' なら admin-manual.html。押したときに初めて読み込む（アプリを重くしない）
-    var admin = (kind === 'admin');
-    var url = admin ? 'admin-manual.html' : 'manual.html';
-    if (f.getAttribute('src') !== url) f.setAttribute('src', url);
-    var t = $('manualTitle'); if (t) t.textContent = admin ? '📘 管理者マニュアル' : '📖 スタッフマニュアル';
+    var admin = (kind === 'admin'), car = (kind === 'car');
+    var url = car ? CAR_REPORT_URL : admin ? 'admin-manual.html' : 'manual.html';
+    // 車両日報は開くたびに読み直す（ほかの人が使っている車・期間を新しくする。書きかけはページ側が端末に残している）
+    if (car || f.getAttribute('src') !== url) f.setAttribute('src', url);
+    var label = car ? '🚗 車両日報報告' : admin ? '📘 管理者マニュアル' : '📖 スタッフマニュアル';
+    var t = $('manualTitle'); if (t) t.textContent = label;
+    var plain = label.replace(/^\S+\s/, '');
+    m.setAttribute('aria-label', plain); f.setAttribute('title', plain);
     m.classList.remove('hidden');
     try {
       if (!_manualPopBound && window.addEventListener) { window.addEventListener('popstate', onManualPop); _manualPopBound = true; }

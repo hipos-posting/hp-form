@@ -4936,31 +4936,43 @@ var App = (function() {
   //     少し待って同じ写真を同じ番号でもう一度送る（1枚につき最大3回）。
   //   ・ほかのアプリに切り替えている間は待つ（画面が裏にいる間は通信が止められやすい）。戻ってきたら続ける。
   //   ・同じ写真には同じ「写真の印」（clientKey）を付ける＝1回目がサーバで保存できていても2枚にならない（サーバが覚えている）。
+  //   ・2分を過ぎてから届いた「保存できた」も受け取る（電波が弱いと1回目が遅れて終わることがある）。
+  //   ・サーバが「いま保存中」（E_GPS_BUSY＝1回目がまだ保存している）と言ったら、回数に数えずに待つ（90秒まで）。
   var GPS_TRY_MAX = 3;                    // 1枚につき最大3回（最初の1回＋取り直し2回）
   var GPS_RETRY_WAITS = [4000, 15000];    // 取り直す前に待つ時間
   var GPS_SEND_TIMEOUT_MS = 120000;       // 返事を待つのは2分まで
+  var GPS_BUSY_WAIT_MS = 15000;           // 「いま保存中」と言われたら待つ時間
+  var GPS_BUSY_MAX = 6;                   // 「いま保存中」で待つのは6回（90秒）まで＝サーバの「保存中」の印（3分）より短く
   /** @return {Promise<{res:object}|{net:*, timeout:boolean=}>} */
   function gpsSendOne(payload, onRetry) {
-    var n = 0;
-    function once() {
-      return new Promise(function(resolve) {
+    return new Promise(function(resolveAll) {
+      var n = 0, busyN = 0, done = false;
+      function finish(o) { if (done) return; done = true; resolveAll(o); }
+      function attempt() {
+        if (done) return;
         var fin = false;
-        var t = setTimeout(function() { if (fin) return; fin = true; resolve({ net: new Error('timeout'), timeout: true }); }, GPS_SEND_TIMEOUT_MS);
-        api(payload).then(function(r) { if (fin) return; fin = true; clearTimeout(t); resolve({ res: r }); },
-                          function(e) { if (fin) return; fin = true; clearTimeout(t); resolve({ net: e || true }); });
-      });
-    }
-    function go() {
-      return once().then(function(o) {
-        n++;
-        if (n < GPS_TRY_MAX && gpsShouldRetry(o)) {
-          if (onRetry) { try { onRetry(n); } catch (e) { /* 表示の失敗で送り直しを止めない */ } }
-          return gpsWaitVisible().then(function() { return apiRetryWait(GPS_RETRY_WAITS[n - 1] || 15000); }).then(go);
+        var t = setTimeout(function() { if (fin) return; fin = true; after({ net: new Error('timeout'), timeout: true }); }, GPS_SEND_TIMEOUT_MS);
+        api(payload).then(function(r) {
+          // ★前の回が2分を過ぎてから「保存できた」と返ってきても受け取る（2026-12-17 点検）
+          if (r && r.ok === true) { fin = true; clearTimeout(t); finish({ res: r }); return; }
+          if (fin) return; fin = true; clearTimeout(t); after({ res: r });
+        }, function(e) { if (fin) return; fin = true; clearTimeout(t); after({ net: e || true }); });
+      }
+      function after(o) {
+        if (done) return;
+        var wait;
+        if (o && o.res && o.res.code === 'E_GPS_BUSY' && busyN < GPS_BUSY_MAX) {
+          busyN++; wait = GPS_BUSY_WAIT_MS;   // 1回目がまだ保存している＝回数に数えずに待つ
+        } else {
+          n++;
+          if (!(n < GPS_TRY_MAX && gpsShouldRetry(o))) { finish(o); return; }
+          wait = GPS_RETRY_WAITS[n - 1] || 15000;
         }
-        return o;
-      });
-    }
-    return go();
+        if (onRetry) { try { onRetry(n); } catch (e) { /* 表示の失敗で送り直しを止めない */ } }
+        gpsWaitVisible().then(function() { return apiRetryWait(wait); }).then(attempt);
+      }
+      attempt();
+    });
   }
   /** もう一度送ってよい失敗か（通信の失敗・返事なし・サーバが retryable と言った） */
   function gpsShouldRetry(o) {
@@ -4974,12 +4986,20 @@ var App = (function() {
     return new Promise(function(resolve) {
       try {
         if (typeof document === 'undefined' || !document.hidden || !document.addEventListener) { resolve(); return; }
+        var fin = false, iv = 0;
+        var w = (typeof window !== 'undefined' && window && window.addEventListener) ? window : null;
         var on = function() {
-          if (document.hidden) return;
+          if (fin || document.hidden) return;
+          fin = true;
           try { document.removeEventListener('visibilitychange', on); } catch (e) {}
+          if (w) { try { w.removeEventListener('pageshow', on); w.removeEventListener('focus', on); } catch (e) {} }
+          if (iv) { try { clearInterval(iv); } catch (e) {} }
           resolve();
         };
         document.addEventListener('visibilitychange', on);
+        // ★戻ってきた知らせが来ない画面（アプリの中のブラウザなど）でも止まったままにしない（2026-12-17 点検）
+        if (w) { try { w.addEventListener('pageshow', on); w.addEventListener('focus', on); } catch (e) {} }
+        if (typeof setInterval === 'function') iv = setInterval(on, 2000);
       } catch (e) { resolve(); }
     });
   }

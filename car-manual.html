@@ -12,7 +12,7 @@
 -->
 <style>
 :root{
-  --bg:#f6f7f9; --card:#ffffff; --ink:#1d2330; --muted:#5d6675; --line:#e2e5ea;
+  --bg:#eef1f5; --card:#ffffff; --ink:#1d2330; --muted:#4d5562; --line:#c4c9d1;
   --accent:#1f6feb; --accent-soft:#e8f0fe; --ok:#1a7f37; --warn:#9a6700; --warn-soft:#fff4d6;
 }
 *{box-sizing:border-box}
@@ -23,15 +23,15 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .wrap{max-width:560px;margin:0 auto;padding:0 16px 48px;word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
 header.hero{margin-top:16px;padding:16px;border-radius:12px;background:#1f6feb;color:#fff}
 header.hero h1{font-size:21px;line-height:1.4;margin:0 0 4px;color:#fff}
-header.hero .sub{font-size:13px;color:rgba(255,255,255,.85);margin:0}
+header.hero .sub{font-size:15px;color:rgba(255,255,255,.85);margin:0}
 section{margin-top:28px;scroll-margin-top:12px}
-h2{font-size:20px;margin:0 0 10px}
+h2{font-size:21px;line-height:1.4;margin:0 0 12px;padding:2px 0 2px 12px;border-left:6px solid var(--accent)}
 h3{font-size:17px;margin:0 0 4px}
 p{margin:0 0 10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-.small{font-size:14px;color:var(--muted)}
+.card{background:var(--card);border:2px solid var(--line);box-shadow:0 2px 4px rgba(60,64,67,.10);border-radius:12px;padding:14px;margin-bottom:12px}
+.small{font-size:15px;color:var(--muted)}
 .flow{counter-reset:f;list-style:none;padding:0;margin:0}
-.flow li{counter-increment:f;position:relative;padding:10px 12px 10px 48px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.flow li{counter-increment:f;position:relative;padding:10px 12px 10px 48px;background:var(--card);border:2px solid var(--line);border-radius:10px;margin-bottom:8px}
 .flow li::before{content:counter(f);position:absolute;left:12px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;
   font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
 .days{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
@@ -40,36 +40,43 @@ p{margin:0 0 10px}
 .day .dd b{font-size:24px}
 .day .dn{font-size:15px;font-weight:700}
 .day .dn b{font-size:30px;margin-right:2px}
-.day .dc{font-size:13px;font-weight:700;margin-top:2px}
+.day .dc{font-size:14px;font-weight:700;margin-top:2px}
 .day.d7{background:#fff1e0;border-color:#e8590c;color:#8a3200}
 .day.d21{background:#e8f0fe;border-color:#1f6feb;color:#0b3d91}
-.only7{font-size:14px;font-weight:700;color:#8a3200;background:#fff1e0;border-left:4px solid #e8590c;border-radius:4px;padding:4px 8px;margin:6px 0 0}
+.only7{font-size:15px;font-weight:700;color:#8a3200;background:#fff1e0;border-left:4px solid #e8590c;border-radius:4px;padding:4px 8px;margin:6px 0 0}
 .shot{display:grid;grid-template-columns:42% 1fr;gap:12px;align-items:start}
 .shot img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block;background:#ddd;cursor:zoom-in}
 .shot h3{font-size:17px;line-height:1.4}
-.pt{font-size:15px;margin:6px 0 0;padding-left:1.2em;line-height:1.55}
+.pt{font-size:16px;margin:6px 0 0;padding-left:1.2em;line-height:1.55}
 .pt li{margin-bottom:3px}
-.carnote{font-size:14px;background:var(--accent-soft);border-radius:6px;padding:4px 8px;margin-top:6px;line-height:1.5}
+.carnote{font-size:15px;background:var(--accent-soft);border-radius:6px;padding:4px 8px;margin-top:6px;line-height:1.5}
 .badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
-.badge{display:inline-flex;align-items:center;height:24px;font-size:13px;font-weight:700;line-height:1;border-radius:6px;padding:0 9px}
+.badge{display:inline-flex;align-items:center;height:26px;font-size:14px;font-weight:700;line-height:1;border-radius:6px;padding:0 9px}
 .badge.no{color:#fff;background:var(--ink)}
 .badge.d7{color:#fff;background:#e8590c}
-.note-line{font-size:14px;color:var(--muted);margin:4px 0 0}
+.note-line{font-size:15px;color:var(--muted);margin:4px 0 0}
 .inspect{margin-top:12px}
 .inspect h3{margin-bottom:6px}
 .chk{list-style:none;margin:0;padding:0}
-.chk li{display:grid;grid-template-columns:6.2em 1fr;gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:15px;line-height:1.6}
-.chk li b{font-size:15px}
+.chk li{display:grid;grid-template-columns:6.2em 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.6}
+.chk li b{font-size:16px}
 .marks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}
-.marks span{border:1px solid var(--line);border-radius:8px;padding:3px 4px;font-size:14px;line-height:1.5;text-align:center;white-space:nowrap}
+.marks span{border:2px solid var(--line);border-radius:8px;padding:3px 4px;font-size:15px;line-height:1.5;text-align:center;white-space:nowrap}
 .marks b{margin-right:4px}
 .steps{margin:0 0 12px;padding-left:1.4em}
 .steps li{margin-bottom:4px}
-.app{background:var(--warn-soft);border-radius:10px;padding:10px 12px;font-size:15px;margin:0 0 10px}
+.app{background:var(--warn-soft);border:2px solid #f0c36d;border-radius:10px;padding:10px 12px;font-size:16px;margin:0 0 10px}
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.toc a{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px;border:2px solid var(--accent);border-radius:10px;background:#fff;
+  color:var(--accent);font-weight:700;font-size:15px;line-height:1.35;text-align:center;text-decoration:none}
+.toc a.wide{grid-column:1/-1}
+.photo-how{background:var(--accent-soft);border:2px solid #aecbfa;border-radius:10px;padding:10px 12px;font-size:16px;margin:0 0 12px}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
 #lb.open{display:flex}
-#lb img{max-width:100%;max-height:100%;border-radius:6px}
-footer{margin-top:32px;color:var(--muted);font-size:13px;text-align:center}
+#lb img{max-width:100%;max-height:calc(100% - 56px);border-radius:6px}
+#lb{flex-direction:column;gap:12px}
+#lb .lbx{color:#fff;font-size:16px;font-weight:700;border:2px solid #fff;border-radius:999px;padding:8px 20px}
+footer{margin-top:32px;color:var(--muted);font-size:14px;text-align:center}
 </style>
 </head>
 <body>
@@ -80,14 +87,23 @@ footer{margin-top:32px;color:var(--muted);font-size:13px;text-align:center}
   <p class="sub">毎月|7日〜10日（7日分）・|21日〜24日（21日分）</p>
 </header>
 
+<nav class="toc" aria-label="目次">
+  <a href="#intro">🔑 やること</a>
+  <a href="#input">✏️ アプリで|入れること</a>
+  <a href="#shots">📷 撮る写真|（見本）</a>
+  <a href="#sheet">📝 カーチェック|シート</a>
+  <a href="#trouble" class="wide">❓ 困ったとき</a>
+</nav>
+
 <!-- やること -->
-<section id="intro" style="margin-top:16px">
+<section id="intro">
+  <h2>やること</h2>
   <ol class="flow">
     <li><b>鍵を|取る</b><br><span class="small">鍵は、|各拠点の|決まった|場所に|あります。</span></li>
     <li>車の|まわりと|中を|<b>目で見て|点検する</b>|（<a href="#inspect">点検すること</a>）</li>
     <li>点検しながら|<b>カーチェックシート</b>を|書く|（<a href="#sheet">書き方</a>）</li>
     <li><b>必ず</b>|下の|<a href="#shots">見本</a>の|順番で、|<b>1台ずつ</b>|撮る</li>
-    <li>アプリの|<b>［📝 報告する］</b>で、|拠点と|車を|選び、|走行距離などを|入れて、|写真を|番号の|欄に|入れて|<b>送信</b>する</li>
+    <li>アプリの|<b>［📝 報告する］</b>で、|<b>① → ⑦</b>の|順に|進める。|拠点と|車を|選び、|走行距離などを|入れて、|写真を|<b>全部|まとめて</b>|選んで|<b>送信</b>する</li>
   </ol>
   <div class="card inspect" id="inspect">
     <h3>目で見て|点検すること</h3>
@@ -113,7 +129,7 @@ footer{margin-top:32px;color:var(--muted);font-size:13px;text-align:center}
       <li><b>オイル交換の|ステッカー</b>：|「次回交換」の|数字が|前と|同じなら|「変わっていない」。|新しい|ステッカーに|なっていたら|「変わった」を|選び、|<b>次回交換の|数字</b>と|<b>交換日</b>を|入れる</li>
       <li><b>車検日</b>：|ふだんは|「変わっていない」。|車検を|受けて|新しく|なったときだけ|「変わった」を|選んで|日付を|入れる</li>
       <li><b>目で見て|点検</b>：|6つ|全部に|チェック</li>
-      <li><b>写真</b>：|番号の|欄に|入れる。|［まとめて選ぶ］は、|撮った順に|空いている|欄へ|入ります。|入ったら、|写真と|欄が|合っているか|見てください</li>
+      <li><b>写真</b>：|<b>［📷 写真を○枚まとめて選ぶ］</b>を|押して、|撮った|写真を|<b>毎回|全部|まとめて</b>|選ぶ。|撮った順に|01から|入ります。|1枚ずつは|選べません。|入ったら、|写真と|番号が|合っているか|見て、|違うときは|<b>［まとめて選び直す］</b>で|全部を|もう一度|選びます</li>
     </ol>
     <p class="app">送信の|前に|「前回 → 今回」が|出ます。|数字が|合っているか|確かめてから|送ってください。|送ったあとも、|<b>その回の|うちは</b>|自分で|直せます|（10日・24日まで）。</p>
   </div>
@@ -126,7 +142,8 @@ footer{margin-top:32px;color:var(--muted);font-size:13px;text-align:center}
     <div class="day d7"><span class="dd">毎月 <b>7日</b>分</span><span class="dn"><b>12</b>枚</span><span class="dc">クーラント液あり</span></div>
     <div class="day d21"><span class="dd">毎月 <b>21日</b>分</span><span class="dn"><b>11</b>枚</span><span class="dc">クーラント液なし</span></div>
   </div>
-  <p class="small">1台あたりの|枚数です。|ドラレコが|ない車は、|ドラレコの|写真が|ないので|1枚|少なく|なります。|新しい|傷が|あるときは、|その場所の|写真が|増えます。|写真を|押すと|大きく|見られます。</p>
+  <p class="photo-how"><b>写真は|アプリで|毎回|全部|まとめて|選びます。</b>|撮った|順に|01から|入るので、|<b>必ず|下の|番号の|順に</b>|撮ってください。|撮り直したときは、|撮り直した|写真が|最後に|なるので、|<b>01から|全部|撮り直して</b>ください。</p>
+  <p class="small">1台あたりの|枚数です。|ドラレコが|ない車は、|ドラレコの|写真が|ないので|1枚|少なく|なります。|新しい|傷が|あるときは、|その場所の|写真を|<b>カーチェックシート（12）の|あとに</b>|1〜3枚|撮ります|（13・14・15に|なります）。|写真を|押すと|大きく|見られます。</p>
   <div id="shotList"></div>
 </section>
 
@@ -176,7 +193,7 @@ footer{margin-top:32px;color:var(--muted);font-size:13px;text-align:center}
 <footer>車両日報|写真撮影|マニュアル</footer>
 </div>
 
-<div id="lb" role="dialog" aria-label="写真の拡大"><img alt=""></div>
+<div id="lb" role="dialog" aria-label="写真の拡大"><img alt=""><span class="lbx">✕ 閉じる</span></div>
 
 <script>
 (function(){
@@ -227,6 +244,16 @@ footer{margin-top:32px;color:var(--muted);font-size:13px;text-align:center}
       t.parentNode.replaceChild(f,t);
     });
   })();
+
+  /* 目次などのページ内のリンク: その場所へ動くだけ（履歴を増やさない＝戻るでマニュアルが閉じる） */
+  document.addEventListener("click",function(e){
+    var a=e.target.closest("a[href^='#']");
+    if(!a) return;
+    var t=document.getElementById(a.getAttribute("href").slice(1));
+    if(!t) return;
+    e.preventDefault();
+    t.scrollIntoView({behavior:"smooth",block:"start"});
+  });
 
   /* 写真を押すと拡大 */
   var lb=el("lb"), lbi=lb.querySelector("img");

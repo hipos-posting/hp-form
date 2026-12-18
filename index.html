@@ -245,6 +245,11 @@
   .vh-btbl tr:last-child th, .vh-btbl tr:last-child td { border-bottom: 0; }
   .vh-bng { color: var(--c-err); }
   .vh-bphoto { display: block; margin-top: 10px; padding: 10px; text-align: center; border: 2px solid var(--c-primary); border-radius: 10px; background: #fff; color: var(--c-primary); font-weight: 800; text-decoration: none; }
+  /* LINE WORKS などアプリの中の画面の案内（12-18 社長「LINE WORKS のブラウザでは車両日報報告できないように」） */
+  #carModal .vh-inapp { border: 3px solid #f9ab00; background: #fffbe6; }
+  .vh-inapp-t { font-size: 19px; font-weight: 800; color: #7a4f00; margin: 0 0 8px; line-height: 1.4; }
+  .vh-inapp-steps { margin: 4px 0 12px; padding-left: 1.5em; font-size: 16px; font-weight: 700; line-height: 1.7; color: var(--c-text); }
+  .vh-inapp-url { margin-top: 10px; font-size: 14px; font-weight: 500; padding: 10px; }
   /* ログイン画面のロゴ（文字ありロゴ） */
   .login-logo { text-align: center; margin: 2px 0 18px; }
   .login-logo img { width: 120px; height: 120px; border-radius: 24px; box-shadow: 0 6px 18px rgba(0,0,0,.14); }
@@ -2801,7 +2806,7 @@ var App = (function() {
     { no: '09', name: 'ドラレコ', hint: '画面に日付と時間が映るように', drarec: true },
     { no: '10', name: 'オイル交換ステッカー', hint: '交換日・走行距離・次回交換の字が読めるように' },
     { no: '11', name: 'クーラント液', hint: '液の量と目盛りが写るように（キャップは開けない）', d7: true },
-    { no: '12', name: 'カーチェックシート', hint: '書き終えたシートを真上から（最後に撮る）' },
+    { no: '12', name: 'カーチェックシート', hint: '書き終えたシートを真上から（傷の写真は、このあとに撮る）' },
     { no: '13', name: '傷・不具合1', hint: '新しい傷・へこみ・不具合の場所', damage: true },
     { no: '14', name: '傷・不具合2', hint: 'あれば', damage: true, opt: true },
     { no: '15', name: '傷・不具合3', hint: 'あれば', damage: true, opt: true }
@@ -2818,6 +2823,51 @@ var App = (function() {
              tab: 'form', board: null, boardLoading: false, boardErr: '', boardBase: '' };
   var _vhHist = false, _vhPopBound = false;
   function onVhPop() { if (_vhHist) { _vhHist = false; closeCar(true); } }
+  // ─── LINE WORKS などアプリの中の画面では送れない（12-18 社長「基本的に LINE WORKS のブラウザでは車両日報報告できないように。
+  //     開いたらブラウザを変更する旨の案内を」） ───
+  //   ・Android のアプリの中の画面（WebView）は、写真をまとめて選んでも1枚しか届かないことがある＝写真の手順から先に進めない
+  //   ・見分け方は、前のログイン画面の案内（2026-09-13）と同じ目印＋iPhone のアプリの中の画面（Safari の印が無い）。
+  //     ホーム画面のアイコンから開いたとき（Safari の印が無い）は、ふつうのブラウザと同じに扱う
+  //   ・案内に替えるのは［📝 報告する］だけ。［📖 マニュアル］［📋 報告状況］は見られる
+  /** アプリの中の画面か → 'line'（LINE）｜'inapp'（LINE WORKS など）｜''（ふつうのブラウザ・ホーム画面のアイコン） */
+  function vhInAppKind(ua, standalone, maxTouchPoints) {
+    ua = String(ua || '');
+    if (standalone === true) return '';
+    if (/\bLine\/\d/.test(ua)) return 'line';
+    if (/FBAN|FBAV|FB_IAB|Instagram/.test(ua)) return 'inapp';
+    if (/Android/.test(ua) && /; wv\)/.test(ua)) return 'inapp';                       // Android のアプリの中の画面（LINE WORKS など）
+    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && Number(maxTouchPoints) > 1);
+    if (ios && /AppleWebKit/.test(ua) && !/Safari\//.test(ua)) return 'inapp';          // iPhone のアプリの中の画面（Safari・Chrome などには印がある）
+    return '';
+  }
+  function vhInApp() {
+    var nav = (typeof navigator !== 'undefined' && navigator) || {};
+    if (isStandaloneApp(nav)) return '';
+    return vhInAppKind(nav.userAgent, nav.standalone, nav.maxTouchPoints);
+  }
+  function vhInAppHtml(kind) {
+    var href = String((typeof location !== 'undefined' && location.href) || '');
+    return '<div class="card vh-inapp"><div class="vh-inapp-t">⚠ ' + (kind === 'line' ? 'LINE' : 'LINE WORKS') + ' の中では送れません</div>' +
+      '<div class="vh-sub">車両日報は、LINE WORKS などの<b>アプリの中の画面</b>では送れません（写真をまとめて選べないため）。' +
+      '<b>Chrome（iPhone は Safari）</b>で開き直してください。</div>' +
+      '<ol class="vh-inapp-steps"><li>下の［📋 URLをコピー］を押す</li><li>Chrome（iPhone は Safari）を開いて、アドレス欄に貼り付けて開く</li>' +
+      '<li>右上のアイコンから［🚗 車両日報報告］を押す</li></ol>' +
+      '<button type="button" class="btn-primary vh-bulk" onclick="App.vhCopyUrl()">📋 URLをコピー</button>' +
+      '<input type="text" class="vh-in free vh-inapp-url" readonly value="' + esc(href) + '" onclick="this.focus();this.setSelectionRange(0,this.value.length)" aria-label="このアプリのURL">' +
+      '<div class="vh-hint">コピーできないときは、上のURLを長押ししてコピーしてください。写真の撮り方は、上の［📖 マニュアル］で見られます。</div></div>';
+  }
+  /** ［📋 URLをコピー］（コピーの機能が使えない画面では、URLを出して長押しでコピーしてもらう） */
+  function vhCopyUrl() {
+    var v = String((typeof location !== 'undefined' && location.href) || '');
+    var by = function() { try { window.prompt('長押ししてコピーしてください', v); } catch (e) {} };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(v).then(function() { alert('コピーしました。Chrome（iPhone は Safari）のアドレス欄に貼り付けてください。'); }, by);
+        return;
+      }
+    } catch (e) {}
+    by();
+  }
   function openCar() {
     var m = $('carModal'); if (!m) return;
     closeAcctPop();
@@ -3106,7 +3156,7 @@ var App = (function() {
     return w;
   }
   function vhPickMany() {
-    if (vh.sending || !vh.inp) return;
+    if (vh.sending || !vh.inp || vhInApp()) return;
     var w = vhPhotoWait();
     if (w.length) { vh.errs.photos = '先に ' + w.join('・') + ' を選んでください（撮る写真の枚数が決まります）。'; vhRenderPhotos(); return; }
     var f = $('vhFiles'); if (f && f.click) f.click();
@@ -3235,6 +3285,8 @@ var App = (function() {
   }
   function vhRender() {
     var box = $('vhForm'); if (!box) return;
+    var ia = vhInApp();
+    if (ia) { box.innerHTML = '<div>' + vhInAppHtml(ia) + '</div>'; return; }   // ★アプリの中の画面では入れさせない（12-18 社長）
     var d = vh.data;
     if (!d) {
       box.innerHTML = vh.loadErr
@@ -3452,6 +3504,7 @@ var App = (function() {
   function vhConfirm() {
     var car = vhCar(vh.carKey), d = vh.data;
     if (!car || !d || !d.period || !vh.inp || vh.sending) return;
+    if (vhInApp()) { vhRender(); return; }
     var val = vhValidate(vhPayloadInput(), car.prev, d.period, d.today, d.rules);
     var errs = {};
     val.errors.forEach(function(e) { if (!errs[e.f]) errs[e.f] = e.m; });
@@ -3485,7 +3538,7 @@ var App = (function() {
   }
   function vhSend() {
     var car = vhCar(vh.carKey), d = vh.data;
-    if (vh.sending || !car || !d || !d.period) return;
+    if (vh.sending || !car || !d || !d.period || vhInApp()) return;
     var input = vhPayloadInput(), claimRetry = 0;
     vh.sending = true; vh.sendErr = ''; vh.stage = '① 入力を確かめています…';
     vhRender();
@@ -3500,7 +3553,7 @@ var App = (function() {
       var want = chk.need.slice();
       vhSlots().forEach(function(s) { if (s.opt && vh.photos[s.no] && vh.photos[s.no].prep && want.indexOf(s.no) < 0) want.push(s.no); });
       var miss = chk.need.filter(function(no) { return !(vh.photos[no] && vh.photos[no].prep) && vh.saved.indexOf(no) < 0; });
-      if (miss.length) throw { msg: '写真がまだ入っていません：' + miss.join('・') + '（欄に写真を入れてから、もう一度送信してください）' };
+      if (miss.length) throw { msg: '写真がまだ入っていません：' + miss.join('・') + '（⑥ 写真の［まとめて選び直す］で全部をもう一度選んでから、送信してください）' };
       var list = want.filter(function(no) { var ph = vh.photos[no]; return ph && ph.prep && ph.up !== 'ok'; });
       var i = 0;
       function next() {
@@ -12007,7 +12060,7 @@ var App = (function() {
     // ★🚗 車両日報（2026-12-17）
     openCar: openCar, closeCar: closeCar, vhTab: vhTab, vhLoad: vhLoad, vhPickBase: vhPickBase, vhPickCar: vhPickCar,
     vhIn: vhIn, vhCheck: vhCheck, vhChoose: vhChoose, vhPickMany: vhPickMany, vhOnFile: vhOnFile,
-    vhConfirm: vhConfirm, vhNext: vhNext, vhLoadBoard: vhLoadBoard, vhBoardBase: vhBoardBase, vhGo: vhGo,
+    vhConfirm: vhConfirm, vhNext: vhNext, vhCopyUrl: vhCopyUrl, vhLoadBoard: vhLoadBoard, vhBoardBase: vhBoardBase, vhGo: vhGo,
     spTplTab: spTplTab, spTplRender: spTplRender, spTplCopy: spTplCopy,
     stToggleBase: stToggleBase, stAllBases: stAllBases, stSetKind: stSetKind, stSetLink: stSetLink, stOnSearch: stOnSearch, stClear: stClear,
     stView: stView, stRosterJump: stRosterJump,

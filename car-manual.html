@@ -70,13 +70,13 @@ p{margin:0 0 10px}
 .toc a{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px;border:2px solid var(--accent);border-radius:10px;background:#fff;
   color:var(--accent);font-weight:700;font-size:15px;line-height:1.35;text-align:center;text-decoration:none}
 .toc a.wide{grid-column:1/-1}
-.photo-how{background:var(--accent-soft);border:2px solid #aecbfa;border-radius:10px;padding:10px 12px;font-size:16px;margin:0 0 12px}
+.photo-how{background:var(--accent-soft);border:2px solid #aecbfa;border-radius:10px;padding:10px 12px 10px 32px;font-size:16px;line-height:1.6;margin:0 0 8px}
+.photo-how li{margin:2px 0}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
 #lb.open{display:flex}
 #lb img{max-width:100%;max-height:calc(100% - 56px);border-radius:6px}
 #lb{flex-direction:column;gap:12px}
 #lb .lbx{color:#fff;font-size:16px;font-weight:700;border:2px solid #fff;border-radius:999px;padding:8px 20px}
-footer{margin-top:32px;color:var(--muted);font-size:14px;text-align:center}
 </style>
 </head>
 <body>
@@ -99,24 +99,22 @@ footer{margin-top:32px;color:var(--muted);font-size:14px;text-align:center}
 <section id="intro">
   <h2>やること</h2>
   <ol class="flow">
-    <li><b>鍵を|取る</b><br><span class="small">鍵は、|各拠点の|決まった|場所に|あります。</span></li>
-    <li>車の|まわりと|中を|<b>目で見て|点検する</b>|（<a href="#inspect">点検すること</a>）</li>
-    <li>点検しながら|<b>カーチェックシート</b>を|書く|（<a href="#sheet">書き方</a>）</li>
-    <li><b>必ず</b>|下の|<a href="#shots">見本</a>の|順番で、|<b>1台ずつ</b>|撮る</li>
-    <li>アプリの|<b>［📝 報告する］</b>で、|<b>① → ⑦</b>の|順に|進める。|拠点と|車を|選び、|走行距離などを|入れて、|写真を|<b>全部|まとめて</b>|選んで|<b>送信</b>する</li>
+    <li><b>鍵を|取る</b>|（各拠点の|決まった|場所）</li>
+    <li>車を|<b>目で見て|点検</b>しながら、|<b>カーチェックシート</b>を|書く|（<a href="#inspect">点検すること</a>・<a href="#sheet">書き方</a>）</li>
+    <li><a href="#shots">見本</a>の|<b>番号の|順に</b>、|<b>1台ずつ</b>|写真を|撮る</li>
+    <li>アプリの|<b>［📝 報告する］</b>で|入れて、|<b>送信</b>する</li>
   </ol>
   <div class="card inspect" id="inspect">
     <h3>目で見て|点検すること</h3>
     <ul class="chk">
-      <li><b>車体</b><span>傷・|擦れ・|へこみが|ないか</span></li>
-      <li><b>ガラス</b><span>ひび・|欠けが|ないか|（特に|フロントガラスの|飛び石）</span></li>
-      <li><b>タイヤ</b><span>空気が|減っていないか、|すり減り・|傷が|ないか</span></li>
-      <li><b>ライト・|ミラー</b><span>割れ・|破損が|ないか</span></li>
-      <li><b>ドラレコ</b><span>前を|向いているか、|動いているか、|日時が|合っているか</span></li>
-      <li><b>警告ランプ</b><span>エンジンを|かけたとき、|メーターに|警告ランプが|ついたままに|なっていないか</span></li>
+      <li><b>車体</b><span>傷・|擦れ・|へこみ</span></li>
+      <li><b>ガラス</b><span>ひび・|欠け|（特に|フロントガラスの|飛び石）</span></li>
+      <li><b>タイヤ</b><span>空気・|すり減り・|傷</span></li>
+      <li><b>ライト・|ミラー</b><span>割れ・|破損</span></li>
+      <li><b>ドラレコ</b><span>前を|向いているか・|動いているか・|日時</span></li>
+      <li><b>警告ランプ</b><span>エンジンを|かけたあと、|ついたままに|なっていないか</span></li>
     </ul>
   </div>
-  <p class="note-line">新しい|傷・|へこみや|不具合を|見つけたら、|報告の|「新しい傷・へこみ・不具合」で|<b>「あり」</b>を|選び、|<b>どこに|何があるか</b>を|書いて、|<b>その場所の|写真</b>も|入れてください。</p>
 </section>
 
 <!-- アプリで入れること -->
@@ -124,14 +122,11 @@ footer{margin-top:32px;color:var(--muted);font-size:14px;text-align:center}
   <h2>アプリで|入れること</h2>
   <div class="card">
     <ol class="steps">
-      <li><b>走行距離</b>：|メーター|（8枚目）の|数字。|前回より|少ないと|送れません。|前回から|<b>3,000km以上</b>|増えたときは、|確かめのため|<b>もう一度</b>|同じ数字を|入れます</li>
-      <li><b>ドラレコ</b>：|動いている／|動いていない／|付いていない|から|選ぶ。|付いていない|車は、|ドラレコの|写真は|いりません</li>
-      <li><b>オイル交換の|ステッカー</b>：|「次回交換」の|数字が|前と|同じなら|「変わっていない」。|新しい|ステッカーに|なっていたら|「変わった」を|選び、|<b>次回交換の|数字</b>と|<b>交換日</b>を|入れる</li>
-      <li><b>車検日</b>：|ふだんは|「変わっていない」。|車検を|受けて|新しく|なったときだけ|「変わった」を|選んで|日付を|入れる</li>
-      <li><b>目で見て|点検</b>：|6つ|全部に|チェック</li>
-      <li><b>写真</b>：|<b>［📷 写真を○枚まとめて選ぶ］</b>を|押して、|撮った|写真を|<b>毎回|全部|まとめて</b>|選ぶ。|撮った順に|01から|入ります。|1枚ずつは|選べません。|入ったら、|写真と|番号が|合っているか|見て、|違うときは|<b>［まとめて選び直す］</b>で|全部を|もう一度|選びます</li>
+      <li><b>走行距離</b>：|メーター|（08）の|数字。|前回から|<b>3,000km以上</b>|増えたときは、|もう一度|入れて|確かめます</li>
+      <li><b>オイル交換・|車検日</b>：|ふだんは|「変わっていない」。|新しく|なったときだけ|「変わった」を|選んで、|数字や|日付を|入れる</li>
+      <li><b>写真</b>：|<b>［📷 写真を○枚まとめて選ぶ］</b>で、|<b>毎回|全部|まとめて</b>|選ぶ。|違うときは|<b>［まとめて選び直す］</b></li>
     </ol>
-    <p class="app">送信の|前に|「前回 → 今回」が|出ます。|数字が|合っているか|確かめてから|送ってください。|送ったあとも、|<b>その回の|うちは</b>|自分で|直せます|（10日・24日まで）。</p>
+    <p class="app">送ったあとも、|<b>10日・|24日まで</b>は|直せます。</p>
   </div>
 </section>
 
@@ -142,34 +137,37 @@ footer{margin-top:32px;color:var(--muted);font-size:14px;text-align:center}
     <div class="day d7"><span class="dd">毎月 <b>7日</b>分</span><span class="dn"><b>12</b>枚</span><span class="dc">クーラント液あり</span></div>
     <div class="day d21"><span class="dd">毎月 <b>21日</b>分</span><span class="dn"><b>11</b>枚</span><span class="dc">クーラント液なし</span></div>
   </div>
-  <p class="photo-how"><b>写真は|アプリで|毎回|全部|まとめて|選びます。</b>|撮った|順に|01から|入るので、|<b>必ず|下の|番号の|順に</b>|撮ってください。|撮り直したときは、|撮り直した|写真が|最後に|なるので、|<b>01から|全部|撮り直して</b>ください。</p>
-  <p class="small">1台あたりの|枚数です。|ドラレコが|ない車は、|ドラレコの|写真が|ないので|1枚|少なく|なります。|新しい|傷が|あるときは、|その場所の|写真を|<b>カーチェックシート（12）の|あとに</b>|1〜3枚|撮ります|（13・14・15に|なります）。|写真を|押すと|大きく|見られます。</p>
+  <ul class="photo-how">
+    <li><b>番号の|順に</b>|撮る|（アプリには、|撮った|順に|01から|入ります）</li>
+    <li>撮り直したときは、|<b>01から|全部</b>|撮り直す</li>
+  </ul>
+  <p class="small">写真を|押すと|大きく|なります。</p>
   <div id="shotList"></div>
 </section>
 
 <!-- カーチェックシートの書き方 -->
 <section id="sheet">
   <h2>カーチェック|シートの|書き方</h2>
-  <p>用紙は|<b>車の|中に</b>|置いてあります。|1台に|1枚|書きます。|書いたら|<b>最後の|写真として|撮ります。</b></p>
+  <p>用紙は|<b>車の|中</b>に|あります。|1台に|1枚。|書いたら|<b>12の|写真</b>として|撮ります。</p>
   <div class="card">
     <img src="car/checksheet.jpg" alt="カーチェックシートの記入例" loading="lazy" data-zoom style="display:block;width:70%;max-width:300px;margin:0 auto 10px;border-radius:8px;cursor:zoom-in">
-    <p class="small" style="text-align:center">記入例|（押すと|大きく|見られます）</p>
+    <p class="small" style="text-align:center">記入例|（押すと|大きく|なります）</p>
     <ol class="steps">
       <li><b>記入日</b>：|今日の|日付</li>
-      <li><b>引き渡し者・|受け渡し者</b>：|記入例のように|書く|（例：関西ポス）</li>
-      <li><b>ナンバー</b>：|車の|ナンバープレートの|とおりに|書く|（例：京都|503|と|27-59）</li>
-      <li><b>右上の|「交換時のみ|記載必須」</b>：|業者さんとの|車の|交換の|ときだけ|書く欄です。|ふだんは|記入例のように|<b>斜線</b>を|引きます</li>
-      <li><b>現在走行距離</b>：|メーター|（8枚目）の|走行距離の|数字</li>
-      <li><b>次回オイル交換距離</b>：|オイル交換の|ステッカー|（10枚目）の|次回交換の|数字<br><span class="small">現在走行距離との|差が|<b>100km以内</b>なら|オイル交換が|必要です。|拠点の|担当者に|伝えてください。</span></li>
-      <li><b>傷</b>：|車の|絵の|その場所に、|下の|記号で|書く<br><span class="small"><b>前回の|シートの|傷も、|毎回|すべて|書き写します。</b>|そのうえで、|今回|見つけた|新しい|傷を|書き足します。</span></li>
-      <li><b>その他備考欄</b>：|気づいた|ことが|あれば|書く|（なければ|空欄）</li>
+      <li><b>引き渡し者・|受け渡し者</b>：|記入例の|とおり|（例：関西ポス）</li>
+      <li><b>ナンバー</b>：|ナンバープレートの|とおり|（例：京都|503|と|27-59）</li>
+      <li><b>右上の|「交換時のみ|記載必須」</b>：|ふだんは|<b>斜線</b>|（業者さんとの|車の|交換の|ときだけ|書く）</li>
+      <li><b>現在走行距離</b>：|メーター|（08）の|数字</li>
+      <li><b>次回オイル交換距離</b>：|ステッカー|（10）の|「次回交換」の|数字。|走行距離との|差が|<b>100km以内</b>なら、|拠点の|担当者に|伝える</li>
+      <li><b>傷</b>：|車の|絵に、|下の|記号で|書く。|<b>前回の|シートの|傷も|全部|書き写して</b>、|新しい|傷を|書き足す</li>
+      <li><b>その他備考欄</b>：|気づいた|ことが|あれば</li>
     </ol>
     <h3>傷の|記号</h3>
     <div class="marks">
       <span><b>○</b>擦り傷</span><span><b>△</b>へこみ</span><span><b>S</b>サビ</span>
       <span><b>◆</b>塗装はげ</span><span><b>×</b>破損</span><span><b>T</b>飛び石</span>
     </div>
-    <p class="note-line"><b>新しく|ついた|傷</b>は、|記号の|下に|<b>二重線</b>を|引きます。|あわせて、|アプリの|報告でも|「あり」を|選んで、|場所と|写真を|入れてください。</p>
+    <p class="note-line"><b>新しい|傷</b>は、|記号の|下に|<b>二重線</b>を|引く</p>
   </div>
 </section>
 
@@ -178,21 +176,20 @@ footer{margin-top:32px;color:var(--muted);font-size:14px;text-align:center}
   <h2>困ったとき</h2>
   <div class="card">
     <h3>「LINE WORKS の|中では|送れません」と|出た</h3>
-    <p>車両日報は、|LINE WORKSなどの|<b>アプリの|中の|画面</b>では|送れません。|<b>［📋 URLをコピー］</b>を|押して、|<b>Chrome</b>|（iPhoneは|Safari）の|アドレス欄に|貼り付けて|開き直し、|右上の|アイコンから|<b>［🚗 車両日報報告］</b>を|押してください。</p>
-    <h3>車がない|（使っている・|出ている）</h3>
+    <p><b>［📋 URLをコピー］</b>を|押して、|<b>Chrome</b>|（iPhoneは|Safari）の|アドレス欄に|貼り付けて|開き直す。|右上の|アイコンから|<b>［🚗 車両日報報告］</b>を|押す。</p>
+    <h3>車が|ない|（使っている・|出ている）</h3>
     <ol class="steps">
-      <li><b>TimeTree|（タイムツリー）</b>で|予定を|見るか、|社員に|聞いて、|その車の|予定を|確認する</li>
-      <li>使用中などの|ときは、|その車は|<b>次の日に|回す</b>|（送れるのは|10日・|24日まで）</li>
-      <li>そのことを、|LINE WORKSで|拠点の|担当者に|連絡する</li>
+      <li><b>TimeTree|（タイムツリー）</b>か|社員に|聞いて、|その車の|予定を|確かめる</li>
+      <li>その車は|<b>次の日に|回す</b>|（送れるのは|10日・|24日まで）</li>
+      <li>LINE WORKSで|拠点の|担当者に|連絡する</li>
     </ol>
     <h3>写真が|送れない</h3>
-    <p>電波の|よいところで、|もう一度|<b>［確かめて送信する］</b>を|押してください。|送れた|写真は|送り直さず、|続きから|送ります。|それでも|だめなときは、|画面に|出た|<b>理由</b>を|拠点の|担当者に|伝えてください。</p>
-    <h3>分からない|ことがある</h3>
+    <p>電波の|よいところで、|もう一度|<b>［確かめて送信する］</b>を|押す。|だめなときは、|画面に|出た|<b>理由</b>を|拠点の|担当者に|伝える。</p>
+    <h3>分からない|ことが|ある</h3>
     <p style="margin:0">拠点の|担当者に|聞いてください。</p>
   </div>
 </section>
 
-<footer>車両日報|写真撮影|マニュアル</footer>
 </div>
 
 <div id="lb" role="dialog" aria-label="写真の拡大"><img alt=""><span class="lbx">✕ 閉じる</span></div>
@@ -222,7 +219,7 @@ footer{margin-top:32px;color:var(--muted);font-size:14px;text-align:center}
      note:"タンクの|場所や形は、|車によって|ちがいます。"},
     {no:"12",img:"checksheet.jpg",t:"カーチェック|シート",
      p:["<b>書き終えた</b>|シートを|撮る|（<a href='#sheet'>書き方</a>）","紙の|<b>全体</b>が|入るように、|<b>真上から</b>|撮る","字が|読めるように、|明るい|ところで、|影が|入らないように"],
-     note:"傷が|ないときは、|これが|最後の|写真です。|新しい|傷が|あるときは、|このあとに|傷の|写真を|撮ります|（13・14・15）。"}
+     note:"新しい|傷が|あるときは、|このあとに|傷の|写真を|撮ります|（13・14・15）。"}
   ];
   var h="";
   SHOTS.forEach(function(s){
